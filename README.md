@@ -22,7 +22,7 @@ trazem o código-fonte, que não é instalável.
 
 1. Instale o [r2modman](https://thunderstore.io/package/ebkr/r2modman/), escolha **Nine Sols** e um perfil.
 2. Na aba **Online**, instale o **BepInExPack** (de BepInEx).
-3. Em **Settings → Profile → Import local mod**, selecione o ZIP baixado intacto, sem descompactar.
+3. Em **Settings → Profile → Import local mod**, selecione o ZIP baixado, sem descompactar nem renomear.
 4. Abra o jogo por **Start modded**.
 
 **Manualmente**
@@ -47,7 +47,7 @@ the sources, not the installable mod.
 
 1. Install [r2modman](https://thunderstore.io/package/ebkr/r2modman/), choose **Nine Sols** and a profile.
 2. In the **Online** tab, install **BepInExPack** (by BepInEx).
-3. In **Settings → Profile → Import local mod**, pick the downloaded ZIP as it is, do not unzip it.
+3. In **Settings → Profile → Import local mod**, pick the downloaded ZIP as it is: do not unzip or rename it.
 4. Start the game with **Start modded**.
 
 **By hand**

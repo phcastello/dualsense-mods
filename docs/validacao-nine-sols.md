@@ -13,16 +13,15 @@ separadas de propósito, porque uma não prova a outra:
 | Item | Valor |
 |---|---|
 | Mod | 0.1.0 |
-| Commit | `52f9ab5` |
+| Commit | `a2bf254` (etiqueta `nine-sols-v0.1.0`) |
 | Pacote | `phcastello-NineSolsDualSense-0.1.0.zip` |
-| SHA-256 do pacote | `5ab53df760e84ba94c116feae287b28fc159035c0cfeca7f12f52c60510caba1` |
+| SHA-256 do pacote | `9ed8224cef897f536c7e9945ae2745e53c6c190bf1893c94430cc4ed6ec0068b` |
 | Jogo | Nine Sols (Steam), build 21343987, `202512301623.bbde385f.0`, Unity 2022.3.62f3 |
 | Carregador | BepInExPack 5.4.2305 |
 | r2modman | 3.2.22 |
 | Data | 22/12/2026 |
 
-Este pacote é anterior à licença: não traz o `LICENSE` nem o link do código-fonte. **Não o publique.**
-Antes da release, gere o pacote de novo, repita a conferência e atualize aqui o commit e o SHA-256.
+O mesmo commit, compilado em duas pastas diferentes, gera este mesmo SHA-256.
 
 ## Configuração do controle
 
@@ -82,13 +81,15 @@ golpe de 5%). Um teste automático fixa esses pisos.
 sem erros no registro. O jogador aprovou a intensidade. O sinal de atrasado e a explosão de talismã
 aconteceram em jogo pela primeira vez.
 
-O pacote desta página veio depois da rodada 2. Ele mantém as mesmas forças e durações e muda três coisas:
-a tela de ajustes, a força por efeito (que começa em 100%) e o que acontece quando dois efeitos se
-sobrepõem. **Essas mudanças ainda não foram sentidas com o controle na mão.**
+O pacote desta página veio depois da rodada 2. Ele mantém as mesmas forças e durações e muda quatro coisas:
+a tela de ajustes, a força por efeito (que começa em 100%), o que acontece quando dois efeitos se
+sobrepõem e a forma de calcular a direção do golpe na tentativa atrasada (mesmo resultado previsto).
+**Essas mudanças ainda não foram sentidas com o controle na mão.**
 
 ## Tela de ajustes (F7)
 
-Conferida no jogo, no menu inicial, sem controle e sem carregar save:
+Conferida no jogo, no menu inicial, sem controle e sem carregar save, com o pacote anterior a este
+(`5ab53df7…`). O código da tela não mudou desde então:
 
 | Verificação | Resultado |
 |---|---|
@@ -132,6 +133,7 @@ Feito em um perfil novo, com os ZIPs intactos.
 
 Observações do r2modman 3.2.22:
 
+- o autor é lido do nome do arquivo: um ZIP renomeado é instalado com autor *Unknown*;
 - a importação local não puxa dependências e o botão *Download dependency* não encontra o
   BepInExPack; ele precisa ser instalado pela aba *Online*;
 - *Start modded* copia três arquivos do carregador para a pasta do jogo (`winhttp.dll`,
