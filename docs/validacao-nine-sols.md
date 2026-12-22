@@ -41,19 +41,37 @@ Detalhes, limites e alternativas descartadas: [nine-sols-saida.md](nine-sols-sai
 
 | Efeito | Simulado | Jogo disparou | Enviado ao controle | Sentido pelo jogador |
 |---|---|---|---|---|
-| Parry perfeito | sim | pendente | pendente | pendente |
-| Parry impreciso | sim | pendente | pendente | pendente |
-| Tentativa provavelmente atrasada | sim | pendente | pendente | pendente |
-| Dano recebido | sim | pendente | pendente | pendente |
-| Vida baixa (barra de luz) e devolução da cor | sim | pendente | pendente | pendente |
-| Ataque carregado (gatilho) | sim | pendente (exige o ataque em L2/R2) | pendente | pendente |
-| Explosão de talismã | sim | pendente | pendente | pendente |
-| Morte | sim | pendente | pendente | pendente |
-| Ressurreição | sim | pendente | pendente | pendente |
+| Parry perfeito | sim | sim (4 vezes) | sim | rodada 2 |
+| Parry impreciso | sim | sim (2 vezes) | sim | rodada 2 |
+| Tentativa provavelmente atrasada | sim | ainda não (1 caso, descartado: aperto no mesmo instante do golpe) | sim, pela demonstração | rodada 2 |
+| Dano recebido | sim | sim (9 vezes) | sim | rodada 2 |
+| Vida baixa (barra de luz) e devolução da cor | sim | sim (1 vez) | sim, alerta e devolução | pendente |
+| Ataque carregado (gatilho) | sim | não se aplica (o ataque não está em L2/R2) | sim, pela demonstração | pendente |
+| Explosão de talismã | sim | ainda não | sim, pela demonstração | rodada 2 |
+| Morte | sim | sim (1 vez) | sim | rodada 2 |
+| Ressurreição | sim | sim (vida de volta após a cena) | sim (nenhum resíduo) | pendente |
 
 "Pendente" quer dizer que **ainda não foi verificado**, não que falhou. Morte, talismã e ataque
 carregado só mudam de estado se acontecerem naturalmente: a validação não pede para perder
 progresso nem para liberar habilidades.
+
+## Rodadas com o controle
+
+**Rodada 1** (22/12/2026, afinação original). O controle foi achado pelo índice XInput que o jogo usa,
+a interface de gatilhos respondeu e todas as chamadas foram aceitas. O jogador sentiu os efeitos na
+demonstração, mas disse que muitos eram fracos e que a maioria não se percebia jogando. O registro
+mostrou o motivo: os efeitos do mod eram mais fracos que a vibração do próprio jogo que eles
+substituem. Em "milissegundos a plena força" (motor pesado / motor leve):
+
+| | Vibração do jogo | Mod, afinação original | Mod, afinação nova (previsto) |
+|---|---|---|---|
+| Parry perfeito | 60 / 60 | 15 / 45 | cerca de 100 / 100 |
+| Dano comum (22% da vida) | 400 / 400 | 143 / 79 | cerca de 360 / 330 |
+
+A afinação foi refeita com a vibração do jogo como piso, e um teste automático impede que ela volte
+a ficar abaixo disso.
+
+**Rodada 2**: pendente, com a afinação nova.
 
 ## Testes sem controle
 
