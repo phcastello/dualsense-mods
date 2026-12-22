@@ -1,0 +1,30 @@
+# Build
+bin/
+obj/
+artifacts/
+*.user
+.vs/
+.idea/
+
+# Pacotes gerados (entregues via GitHub Releases, nao via git)
+dist/*
+!dist/.gitkeep
+
+# Arquivos do jogo e material de referencia: NUNCA versionar
+**/lib/game/
+**/libs-stripped/
+*.decompiled.cs
+ref/
+
+# Dados locais e pessoais
+*.log
+*.jsonl
+!**/TestData/**/*.jsonl
+local.props
+*.local.props
+.env
+BepInEx/
+install-test/
+
+# Referencias publicas baixadas so no CI
+_gamelibs/

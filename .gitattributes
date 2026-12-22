@@ -1,0 +1,15 @@
+# Textos sempre com LF no repositorio e no checkout: o pacote sai igual em qualquer maquina.
+* text=auto eol=lf
+
+*.ps1   text eol=lf
+*.cs    text eol=lf
+*.md    text eol=lf
+*.json  text eol=lf
+*.yml   text eol=lf
+*.props text eol=lf
+*.csproj text eol=lf
+*.slnx  text eol=lf
+
+*.png binary
+*.zip binary
+*.dll binary
