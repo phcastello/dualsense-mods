@@ -8,6 +8,8 @@
     <!-- Nenhum caminho da maquina de quem compila entra nos binarios. -->
     <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
     <DebugType>embedded</DebugType>
+    <!-- O Source Link gravaria na DLL a pasta local do repositorio, que o PathMap nao cobre. -->
+    <EnableSourceLink>false</EnableSourceLink>
     <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
     <Copyright>Copyright (C) 2026 phcastello. GPL-3.0-only.</Copyright>
   </PropertyGroup>

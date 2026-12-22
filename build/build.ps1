@@ -79,6 +79,19 @@ function Test-ContainsText([byte[]]$Bytes, [string]$Text) {
     return $false
 }
 
+# Os simbolos embutidos na DLL (bloco "MPDB") sao comprimidos: uma busca direta nos bytes nao os enxerga.
+function Expand-EmbeddedPdb([byte[]]$Bytes) {
+    $at = [System.Text.Encoding]::GetEncoding(28591).GetString($Bytes).IndexOf('MPDB', [System.StringComparison]::Ordinal)
+    if ($at -lt 0) { throw 'DLL sem simbolos embutidos: nao da para conferir o que ha neles.' }
+    $source = New-Object System.IO.MemoryStream($Bytes, ($at + 8), ($Bytes.Length - $at - 8))
+    $inflate = New-Object System.IO.Compression.DeflateStream($source, [System.IO.Compression.CompressionMode]::Decompress)
+    $target = New-Object System.IO.MemoryStream
+    try { $inflate.CopyTo($target); $result = $target.ToArray() }
+    finally { $inflate.Dispose(); $target.Dispose() }
+    if ($result.Length -ne [System.BitConverter]::ToInt32($Bytes, $at + 4)) { throw 'Simbolos embutidos com tamanho inesperado.' }
+    return , $result
+}
+
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
     throw 'O comando "dotnet" nao esta no PATH. Instale o SDK do .NET 10 (ou abra um terminal onde ele esteja disponivel).'
 }
@@ -182,6 +195,13 @@ try {
         $bytes = [System.IO.File]::ReadAllBytes($file.FullName)
         foreach ($text in $private) {
             if (Test-ContainsText $bytes $text) { throw "$($file.Name) contem um dado desta maquina ('$text')." }
+        }
+        if ($file.Extension -eq '.dll') {
+            $symbols = Expand-EmbeddedPdb $bytes
+            # As barras do Windows aparecem dobradas dentro de JSON.
+            foreach ($text in ($private + @($private | ForEach-Object { $_ -replace '\\', '\\' }) | Select-Object -Unique)) {
+                if (Test-ContainsText $symbols $text) { throw "$($file.Name) contem um dado desta maquina nos simbolos ('$text')." }
+            }
         }
     }
 
