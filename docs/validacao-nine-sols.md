@@ -1,0 +1,112 @@
+# Nine Sols: validação
+
+Registro do que foi testado, com qual versão e com que evidência. Quatro coisas diferentes são
+separadas de propósito, porque uma não prova a outra:
+
+1. **Simulado**: o núcleo, com relógio e controle simulados, produz o efeito certo (testes automáticos).
+2. **Jogo disparou**: o evento real aconteceu no jogo e foi visto pelo mod (registro local).
+3. **Enviado ao controle**: a chamada de saída foi aceita pelo caminho real (registro local).
+4. **Sentido**: o jogador confirmou com o controle na mão.
+
+## Versões
+
+| Item | Valor |
+|---|---|
+| Mod | 0.1.0 |
+| Commit | `@@COMMIT@@` |
+| Pacote | `phcastello-NineSolsDualSense-0.1.0.zip` |
+| SHA-256 do pacote | `@@SHA@@` |
+| Jogo | Nine Sols (Steam), build 21343987, `202512301623.bbde385f.0`, Unity 2022.3.62f3 |
+| Carregador | BepInExPack 5.4.2305 |
+| r2modman | 3.2.22 |
+| Data | @@DATE@@ |
+
+## Configuração do controle
+
+- DualSense original, pareado com o Windows por Bluetooth, sem cabo.
+- Steam Input ativado, com a cor da barra de luz definida na Steam.
+- Nenhum driver, programa residente ou ajuste de Bluetooth foi adicionado.
+
+## Mecanismo de saída
+
+| Saída | Caminho |
+|---|---|
+| Vibração | o dispositivo do InControl que o próprio jogo usa (XInput emulado pela Steam) |
+| Barra de luz | `ISteamInput::SetLEDColor`; devolução com a opção "restaurar padrão do usuário" |
+| Gatilhos | `ISteamInput::SetDualSenseTriggerEffect` |
+
+Detalhes, limites e alternativas descartadas: [nine-sols-saida.md](nine-sols-saida.md).
+
+## Evidência por efeito
+
+| Efeito | Simulado | Jogo disparou | Enviado ao controle | Sentido pelo jogador |
+|---|---|---|---|---|
+| Parry perfeito | sim | pendente | pendente | pendente |
+| Parry impreciso | sim | pendente | pendente | pendente |
+| Tentativa provavelmente atrasada | sim | pendente | pendente | pendente |
+| Dano recebido | sim | pendente | pendente | pendente |
+| Vida baixa (barra de luz) e devolução da cor | sim | pendente | pendente | pendente |
+| Ataque carregado (gatilho) | sim | pendente (exige o ataque em L2/R2) | pendente | pendente |
+| Explosão de talismã | sim | pendente | pendente | pendente |
+| Morte | sim | pendente | pendente | pendente |
+| Ressurreição | sim | pendente | pendente | pendente |
+
+"Pendente" quer dizer que **ainda não foi verificado**, não que falhou. Morte, talismã e ataque
+carregado só mudam de estado se acontecerem naturalmente: a validação não pede para perder
+progresso nem para liberar habilidades.
+
+## Testes sem controle
+
+| Verificação | Resultado |
+|---|---|
+| Testes automáticos do núcleo | @@TESTS@@ |
+| Núcleo, testes e replay compilam sem nenhum arquivo do jogo | sim (`build.ps1 -CoreOnly`) |
+| Compilação do adaptador | sem avisos nem erros |
+| O jogo abre, fica respondendo e fecha com o mod, sem controle | @@GAME@@ |
+| Ganchos encontrados nesta versão do jogo | @@HOOKS@@ |
+| Saves antes e depois | @@SAVES@@ |
+
+Os testes automáticos cobrem cada evento e os casos negativos: parry duplicado e consecutivo,
+dano simultâneo, golpe não aparável, direção errada, golpes encadeados, cancelamento do
+talismã, recuperação de vida, morte e ressurreição, pausa, perda de foco, reconexão, saída que
+recusa ou atrasa comandos, quadros longos, relógio irregular e devolução de cor e gatilhos.
+
+## Instalação, atualização e remoção (r2modman)
+
+Feito em um perfil novo, com os ZIPs intactos.
+
+| Passo | Resultado |
+|---|---|
+@@R2@@
+
+Observações do r2modman 3.2.22:
+
+- a importação local não puxa dependências e o botão *Download dependency* não encontra o
+  BepInExPack; ele precisa ser instalado pela aba *Online*;
+- *Start modded* copia três arquivos do carregador para a pasta do jogo (`winhttp.dll`,
+  `doorstop_config.ini`, `.doorstop_version`) e não os remove; com eles o jogo continua abrindo
+  sem mod pela Steam.
+
+## Como devolver tudo
+
+1. **Só parar**: feche o painel (F7) ou use `Enabled = false` na configuração. A vibração para, a
+   cor volta à da Steam e os gatilhos são liberados na hora.
+2. **Remover o mod**: apague `BepInEx/plugins/NineSolsDualSense/` (manual) ou desinstale no r2modman.
+3. **Remover também o carregador**: apague `winhttp.dll`, `doorstop_config.ini`,
+   `.doorstop_version` e a pasta `BepInEx` ao lado do `NineSols.exe`.
+4. Se um gatilho ficar com resistência depois de um encerramento forçado do jogo, desligue e
+   religue o controle.
+
+Nenhuma DLL original do jogo é substituída, então não há arquivo do jogo a restaurar.
+
+## Como repetir
+
+```powershell
+./build/build.ps1 -Game NineSols
+```
+
+Para reexecutar em simulação um registro gravado durante o jogo:
+
+```powershell
+dotnet run --project tools/HapticReplay -c Release -- caminho\haptics-AAAAMMDD-HHMMSS.jsonl --compare
+```
