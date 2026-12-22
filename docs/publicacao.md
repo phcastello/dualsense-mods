@@ -1,7 +1,8 @@
 # Publicação
 
-O código está em https://github.com/phcastello/dualsense-mods, sob a GPL-3.0. **Ainda não há release nem pacote no Thunderstore.**
-Este documento é o roteiro para esses próximos passos.
+O código está em https://github.com/phcastello/dualsense-mods, sob a GPL-3.0, e os pacotes ficam em
+[Releases](https://github.com/phcastello/dualsense-mods/releases). **Ainda não há pacote no Thunderstore.**
+Este documento é o roteiro para publicar versões.
 
 ## Antes de publicar um pacote
 
