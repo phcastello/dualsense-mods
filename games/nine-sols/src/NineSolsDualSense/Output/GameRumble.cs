@@ -200,7 +200,8 @@ namespace NineSolsDualSense
                 if (native != null)
                 {
                     ModConfig? cfg = Mod.Config;
-                    if (FlushNow || cfg == null || cfg.NativeDirectFlush.Value)
+                    // With the game's input switched off (settings window open) nothing would ever send the queued one.
+                    if (FlushNow || cfg == null || cfg.NativeDirectFlush.Value || !InputManager.Enabled)
                     {
                         Action<uint, byte, byte>? send = ResolveNative();
                         if (send != null) send(native.Handle, ToByte(low), ToByte(high));

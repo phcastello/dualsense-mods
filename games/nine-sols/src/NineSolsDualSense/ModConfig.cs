@@ -35,6 +35,8 @@ namespace NineSolsDualSense
         private readonly List<Action<HapticSettings>> _appliers = new List<Action<HapticSettings>>();
         private DateTime _stamp = DateTime.MinValue;
         private float _nextPoll;
+        private bool _unsaved;
+        private float _saveAt;
 
         /// <summary>Something changed and the engine has not picked it up yet.</summary>
         public bool Dirty = true;
@@ -81,7 +83,7 @@ namespace NineSolsDualSense
             F("1. General", "MaxRumble", d.MaxRumble, 0f, 1f,
                 "Hard ceiling for the vibration the mod generates.", (s, v) => s.MaxRumble = v);
             Language = file.Bind("1. General", "PanelLanguage", PanelLanguage.Auto,
-                "Language of the demonstration panel. Auto follows the system language.");
+                "Language of the settings window. Auto follows the system language.");
 
             // ---- Rumble path
             Backend = file.Bind("2. Rumble", "Backend", RumbleBackend.Game,
@@ -114,6 +116,7 @@ namespace NineSolsDualSense
                 "Two short pulses when a parry attempt was probably late.", (s, v) => s.ParryLate.Enabled = v);
             B("5. LateParry", "Heuristic", d.ParryLate.HeuristicEnabled,
                 "Infers lateness from 'a parryable attack hit, then parry was pressed'. Ambiguous cases are discarded.", (s, v) => s.ParryLate.HeuristicEnabled = v);
+            F("5. LateParry", "Strength", d.ParryLate.Strength, 0f, 1f, "Strength of this effect alone. 0 = silent; to get the game's own vibration back, turn the effect off instead.", (s, v) => s.ParryLate.Strength = v);
             I("5. LateParry", "PulseMs", d.ParryLate.PulseMs, 10, 200, "Length of each pulse.", (s, v) => s.ParryLate.PulseMs = v);
             I("5. LateParry", "GapMs", d.ParryLate.GapMs, 20, 400, "Silence between the two pulses.", (s, v) => s.ParryLate.GapMs = v);
             F("5. LateParry", "Low", d.ParryLate.Low, 0f, 1f, "Heavy motor.", (s, v) => s.ParryLate.Low = v);
@@ -135,6 +138,7 @@ namespace NineSolsDualSense
 
             // ---- Damage
             B("6. Damage", "Enabled", d.Damage.Enabled, "Impact when health is really lost.", (s, v) => s.Damage.Enabled = v);
+            F("6. Damage", "Strength", d.Damage.Strength, 0f, 1f, "Strength of this effect alone. 0 = silent; to get the game's own vibration back, turn the effect off instead.", (s, v) => s.Damage.Strength = v);
             F("6. Damage", "MinIntensity", d.Damage.MinIntensity, 0f, 1f, "Intensity of the smallest hit.", (s, v) => s.Damage.MinIntensity = v);
             F("6. Damage", "MaxIntensity", d.Damage.MaxIntensity, 0f, 1f, "Intensity of the largest hit.", (s, v) => s.Damage.MaxIntensity = v);
             I("6. Damage", "MinMs", d.Damage.MinMs, 20, 5000, "Length of the smallest hit.", (s, v) => s.Damage.MinMs = v);
@@ -175,6 +179,7 @@ namespace NineSolsDualSense
 
             // ---- Talisman
             B("9. Talisman", "Enabled", d.Talisman.Enabled, "Rising vibration while the explosion is prepared, impact on the detonation.", (s, v) => s.Talisman.Enabled = v);
+            F("9. Talisman", "Strength", d.Talisman.Strength, 0f, 1f, "Strength of this effect alone. 0 = silent; to get the game's own vibration back, turn the effect off instead.", (s, v) => s.Talisman.Strength = v);
             F("9. Talisman", "PrepareStartIntensity", d.Talisman.PrepareStartIntensity, 0f, 1f, "Intensity when the preparation starts.", (s, v) => s.Talisman.PrepareStartIntensity = v);
             F("9. Talisman", "PrepareEndIntensity", d.Talisman.PrepareEndIntensity, 0f, 1f, "Intensity at the end of the ramp.", (s, v) => s.Talisman.PrepareEndIntensity = v);
             I("9. Talisman", "PrepareRampMs", d.Talisman.PrepareRampMs, 50, 20000, "Time to reach the end intensity.", (s, v) => s.Talisman.PrepareRampMs = v);
@@ -184,16 +189,17 @@ namespace NineSolsDualSense
 
             // ---- Death
             B("10. Death", "Enabled", d.Death.Enabled, "Short fading vibration on death.", (s, v) => s.Death.Enabled = v);
+            F("10. Death", "Strength", d.Death.Strength, 0f, 1f, "Strength of this effect alone. 0 = silent; to get the game's own vibration back, turn the effect off instead.", (s, v) => s.Death.Strength = v);
             I("10. Death", "DurationMs", d.Death.DurationMs, 50, 5000, "Length of the fade.", (s, v) => s.Death.DurationMs = v);
             F("10. Death", "StartIntensity", d.Death.StartIntensity, 0f, 1f, "Intensity at the start of the fade.", (s, v) => s.Death.StartIntensity = v);
 
-            // ---- Demonstration
-            KeyPanel = file.Bind("11. Demo", "TogglePanel", new KeyboardShortcut(KeyCode.F7), "Opens or closes the demonstration panel. Closing stops everything at once.");
-            KeyRepeat = file.Bind("11. Demo", "RepeatEffect", new KeyboardShortcut(KeyCode.F9), "Repeats the current effect.");
-            KeyNext = file.Bind("11. Demo", "NextEffect", new KeyboardShortcut(KeyCode.F10), "Plays the next effect.");
-            KeyPrevious = file.Bind("11. Demo", "PreviousEffect", new KeyboardShortcut(KeyCode.F6), "Plays the previous effect.");
-            KeyPlayAll = file.Bind("11. Demo", "PlayAll", new KeyboardShortcut(KeyCode.F11), "Plays every effect in sequence.");
-            KeyStop = file.Bind("11. Demo", "Stop", new KeyboardShortcut(KeyCode.F4), "Stops the demonstration at once and leaves the panel open.");
+            // ---- Settings window and demonstration
+            KeyPanel = file.Bind("11. Demo", "TogglePanel", new KeyboardShortcut(KeyCode.F7), "Opens or closes the settings window. Closing stops everything at once.");
+            KeyRepeat = file.Bind("11. Demo", "RepeatEffect", new KeyboardShortcut(KeyCode.F9), "Settings window: tests the effect shown.");
+            KeyNext = file.Bind("11. Demo", "NextEffect", new KeyboardShortcut(KeyCode.F10), "Settings window: goes to the next effect and tests it.");
+            KeyPrevious = file.Bind("11. Demo", "PreviousEffect", new KeyboardShortcut(KeyCode.F6), "Settings window: goes to the previous effect and tests it.");
+            KeyPlayAll = file.Bind("11. Demo", "PlayAll", new KeyboardShortcut(KeyCode.F11), "Settings window: plays every effect in sequence.");
+            KeyStop = file.Bind("11. Demo", "Stop", new KeyboardShortcut(KeyCode.F4), "Settings window: stops the test at once and leaves the window open.");
 
             // ---- Log
             LogEnabled = file.Bind("12. Log", "Enabled", true,
@@ -240,7 +246,7 @@ namespace NineSolsDualSense
         /// <summary>Call every frame: reads the file again a moment after it was edited.</summary>
         public void PollFile(float unscaledTime)
         {
-            if (unscaledTime < _nextPoll) return;
+            if (_unsaved || unscaledTime < _nextPoll) return;
             _nextPoll = unscaledTime + 1f;
             try
             {
@@ -279,8 +285,54 @@ namespace NineSolsDualSense
             }
         }
 
+        /// <summary>The entry with this name. Throws when there is none: the window lists only entries bound above.</summary>
+        public ConfigEntryBase Entry(string section, string key)
+        {
+            return _file[new ConfigDefinition(section, key)];
+        }
+
+        /// <summary>
+        /// A change made in the settings window. It is felt at once and written to the file a moment
+        /// after the last one: dragging a slider must not write the file on every frame.
+        /// </summary>
+        public void Change(ConfigEntryBase entry, object value)
+        {
+            if (Equals(entry.BoxedValue, value)) return;
+            bool save = _file.SaveOnConfigSet;
+            _file.SaveOnConfigSet = false;
+            try
+            {
+                entry.BoxedValue = value;
+            }
+            finally
+            {
+                _file.SaveOnConfigSet = save;
+            }
+            _unsaved = true;
+            _saveAt = Time.unscaledTime + 0.5f;
+        }
+
+        /// <summary>Writes the changes of the settings window: when they settled, or now.</summary>
+        public void SaveChanges(bool now)
+        {
+            if (!_unsaved || (!now && Time.unscaledTime < _saveAt)) return;
+            try
+            {
+                _file.Save();
+                _unsaved = false;
+                RememberStamp();
+            }
+            catch (Exception ex)
+            {
+                // In use by another program, or read-only. The values stay in force; tried again later.
+                _saveAt = Time.unscaledTime + 5f;
+                Mod.Report("config:save", ex);
+            }
+        }
+
         public void Detach()
         {
+            SaveChanges(true);
             _file.SettingChanged -= OnSettingChanged;
         }
 
@@ -288,7 +340,7 @@ namespace NineSolsDualSense
         {
             Dirty = true;
             // BepInEx has just saved the file because of this change: do not read our own write back.
-            RememberStamp();
+            if (_file.SaveOnConfigSet) RememberStamp();
         }
 
         private void RememberStamp()
@@ -307,6 +359,7 @@ namespace NineSolsDualSense
         private void ParrySection(string section, string prefix, ParrySettings d, Func<HapticSettings, ParrySettings> pick)
         {
             B(section, prefix + "Enabled", d.Enabled, prefix + " parry effect.", (s, v) => pick(s).Enabled = v);
+            F(section, prefix + "Strength", d.Strength, 0f, 1f, "Strength of this effect alone. 0 = silent; to get the game's own vibration back, turn the effect off instead.", (s, v) => pick(s).Strength = v);
             I(section, prefix + "DurationMs", d.DurationMs, 10, 5000, "Length of the effect.", (s, v) => pick(s).DurationMs = v);
             F(section, prefix + "Low", d.Low, 0f, 1f, "Heavy motor.", (s, v) => pick(s).Low = v);
             F(section, prefix + "High", d.High, 0f, 1f, "Light motor.", (s, v) => pick(s).High = v);

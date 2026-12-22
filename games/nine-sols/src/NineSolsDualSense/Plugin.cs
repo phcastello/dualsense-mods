@@ -41,6 +41,7 @@ namespace NineSolsDualSense
             typeof(TalismanAttackPatch),
             typeof(TalismanExplodeEnterPatch),
             typeof(TalismanRecoveryPatch),
+            typeof(PointerPatch),
         };
 
         private readonly UnityClock _clock = new UnityClock();
@@ -54,7 +55,8 @@ namespace NineSolsDualSense
         private JsonlHapticLog? _log;
         private HapticEngine? _engine;
         private HapticDemo? _demo;
-        private DemoPanel? _panel;
+        private SettingsPanel? _panel;
+        private readonly InputGuard _guard = new InputGuard();
 
         private bool _toldSuspended;
         private SuspendReason _toldReason;
@@ -115,7 +117,7 @@ namespace NineSolsDualSense
             _engine = new HapticEngine(_clock, _output, settings, _log);
             Mod.Engine = _engine;
             _demo = new HapticDemo(_engine, _clock);
-            _panel = new DemoPanel(_demo, _engine, _rumble, _steam, _charge, _config);
+            _panel = new SettingsPanel(_demo, _engine, _rumble, _steam, _charge, _config);
 
             ApplyRuntimeConfig();
             ApplyPatches();
@@ -230,7 +232,17 @@ namespace NineSolsDualSense
         private void Update()
         {
             HapticEngine? engine = _engine;
-            if (engine == null || engine.IsDisposed) return;
+            bool alive = engine != null && !engine.IsDisposed;
+            try
+            {
+                // First and on its own: whatever fails below, the game gets its input back.
+                _guard.Tick(alive && _panel != null && _panel.Visible);
+            }
+            catch (Exception ex)
+            {
+                Mod.Report("input-guard", ex);
+            }
+            if (engine == null || !alive) return;
             try
             {
                 Frame(engine);
@@ -262,6 +274,7 @@ namespace NineSolsDualSense
             if (!_deviceEvents && InputManager.IsSetup) FollowInputManager();
 
             ModConfig config = _config!;
+            config.SaveChanges(false);
             config.PollFile(Time.unscaledTime);
             if (config.Dirty)
             {
@@ -272,7 +285,7 @@ namespace NineSolsDualSense
             UpdateSuspension(engine);
             PollGame();
 
-            DemoPanel? panel = _panel;
+            SettingsPanel? panel = _panel;
             if (panel != null) panel.HandleKeys();
             HapticDemo? demo = _demo;
             if (demo != null) demo.Tick();
@@ -451,8 +464,8 @@ namespace NineSolsDualSense
 
         private void OnGUI()
         {
-            DemoPanel? panel = _panel;
-            if (panel == null) return;
+            SettingsPanel? panel = _panel;
+            if (panel == null || !panel.Visible) return;
             try
             {
                 panel.Draw();
@@ -482,6 +495,8 @@ namespace NineSolsDualSense
         {
             // The component being switched off is "the mod was disabled": give everything back.
             HapticEngine? engine = _engine;
+            if (_panel != null) _panel.Close();
+            _guard.Release();
             if (engine != null && !engine.IsDisposed && !_shutDown)
             {
                 _toldSuspended = true;
@@ -506,6 +521,14 @@ namespace NineSolsDualSense
             if (_shutDown) return;
             _shutDown = true;
 
+            try
+            {
+                _guard.Release();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogWarning("Shutdown (input): " + ex.Message);
+            }
             try
             {
                 if (_demo != null) _demo.Stop();

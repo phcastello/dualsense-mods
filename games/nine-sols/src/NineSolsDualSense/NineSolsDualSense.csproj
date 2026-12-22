@@ -48,6 +48,10 @@
       <HintPath>$(GameLibs)/InControl.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(GameLibs)/UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="com.rlabrecque.steamworks.net">
       <HintPath>$(GameLibs)/com.rlabrecque.steamworks.net.dll</HintPath>
       <Private>false</Private>
