@@ -55,7 +55,21 @@ está em inglês e português.
 
 ## Primeira publicação no GitHub
 
-O repositório local já está pronto (um commit por etapa, sem remoto). Passos, todos seus:
+O repositório local já está pronto (um commit por etapa, ramo `main`, sem remoto). Os commits
+usam o nome `phcastello` e um e-mail fictício (`phcastello@example.invalid`), de propósito: o
+e-mail de um commit fica público para sempre. Se quiser que eles apareçam ligados à sua conta,
+troque pelo endereço *noreply* que o GitHub mostra em *Settings → Emails* **antes** do primeiro push:
+
+```powershell
+git config user.email SEU-ENDERECO@users.noreply.github.com
+```
+```powershell
+git rebase --root --exec "git commit --amend --no-edit --reset-author"
+```
+
+Isso reescreve os commits; o identificador anotado em `validacao-nine-sols.md` passa a ser outro.
+
+Passos, todos seus:
 
 1. Crie um repositório **vazio** no GitHub (sem README nem licença gerados lá).
 2. Na pasta do projeto:

@@ -31,10 +31,12 @@ Detalhes que importam:
   `SteamAPI.Shutdown`, `SteamAPI.RunCallbacks` nem `SteamInput.Shutdown`: a Steam não é
   reiniciada nem reconfigurada por cima do jogo.
 - O controle é localizado pelo mesmo índice XInput que o jogo usa
-  (`GetControllerForGamepadIndex`). Só controles PlayStation recebem cor e gatilho. Se a Steam
+  (`GetControllerForGamepadIndex`). O jogo lê controles pela biblioteca nativa do InControl, que dá
+  esse índice só como texto e contando de 1 (`XInput::1` é o índice 0). Só controles PlayStation recebem cor e gatilho. Se a Steam
   não souber dizer quem está naquele índice, o controle PlayStation só é aceito quando é o
   **único** controle que ela informa; com outro controle ligado ao mesmo tempo, na dúvida, a luz
-  e os gatilhos ficam como estão. O registro diz por qual regra o controle foi escolhido.
+  e os gatilhos ficam como estão. O registro diz por qual regra o controle foi
+  escolhido e em que índice o jogo o lê.
 - LEDs de jogador, LED do microfone e qualquer coisa de carregamento não são tocados: as
   chamadas usadas não têm esses campos.
 - Nenhuma tecla é remapeada. O ataque carregado só ganha resistência se o **jogo** disser que
@@ -72,9 +74,10 @@ quando outro programa escrever no controle ou ao desligar e religar o controle.
   O jogo guarda cada aperto de parry por 0,5 s (tempo de jogo) e pode usá-lo para aparar o
   golpe seguinte de uma sequência. Por isso o veredito espera o destino do aperto: os dois
   pulsos só tocam quando o jogo o descarta sem usar (cerca de meio segundo depois), e são
-  cancelados se houver parry, outro impacto, outro dano ou qualquer uso daquele aperto. Se a espera passar
-  de `ConfirmMaxMs`, o sinal é abandonado. `WaitForGame = false` volta ao sinal imediato,
-  com o custo de poder vir um parry logo depois dele numa sequência de golpes.
+  cancelados se houver parry, outro impacto, dano de outro golpe ou qualquer uso daquele
+  aperto (dano contínuo, como veneno, não cancela). Se a espera passar de
+  `ConfirmMaxMs`, o sinal é abandonado. `WaitForGame = false` volta ao sinal imediato, com o
+  custo de poder vir um parry logo depois dele numa sequência de golpes.
 - **Preparação do talismã**: a rampa não tem acento próprio, então as vibrações curtas do
   próprio jogo (talismã grudando, nível de carga atingido) são sentidas por cima dela. Não há
   soma: em cada motor vale o maior dos dois valores naquele instante. A rampa segue o tempo do

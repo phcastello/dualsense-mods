@@ -140,8 +140,8 @@ Para esses jogos existe um evento opcional:
 | `ParryPressStatus(Used)` | o jogo usou o aperto, ou o adaptador deixou de acompanhá-lo |
 
 Envie só as mudanças. Enquanto o aperto está guardado o veredito espera; só `Unused` libera os
-dois pulsos, e um parry, outro impacto, dano de outro golpe, a morte ou `Used` os cancelam. Um adaptador que não
-envia esse evento continua com o comportamento imediato, ou com a espera fixa de `ConfirmMs`.
+dois pulsos, e um parry, outro impacto, dano com o identificador de outro golpe, a morte ou
+`Used` os cancelam. Dano sem identificador (veneno, fogo) não cancela. Um adaptador que não envia esse evento continua com o comportamento imediato, ou com a espera fixa de `ConfirmMs`.
 
 ## Registro e reexecução
 
