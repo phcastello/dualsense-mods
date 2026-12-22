@@ -242,7 +242,7 @@ namespace DualSenseHaptics.Core.Tests
         [Fact]
         public void Defaults_AreTheValuesTheParryTestsAreWrittenFor()
         {
-            var s = new HapticSettings();
+            var s = Reference.Settings();
 
             Assert.Equal(1.0f, s.MasterIntensity);
             Assert.Equal(0.9f, s.MaxRumble);
@@ -282,7 +282,7 @@ namespace DualSenseHaptics.Core.Tests
         [Fact]
         public void Defaults_HaveTheShapesTheBriefAsksFor()
         {
-            var s = new HapticSettings();
+            var s = Reference.Settings();
 
             // Perfect: short and dry.
             Assert.InRange(s.ParryPerfect.DurationMs, 20, 80);
@@ -306,7 +306,7 @@ namespace DualSenseHaptics.Core.Tests
         [Fact]
         public void Sanitize_KeepsTheDefaults_AndClampsWildParryValues()
         {
-            var s = new HapticSettings();
+            var s = Reference.Settings();
             s.Sanitize();
             Assert.Equal(45, s.ParryPerfect.DurationMs);
             Assert.Equal(230, s.ParryImprecise.DurationMs);
@@ -800,7 +800,7 @@ namespace DualSenseHaptics.Core.Tests
         private const string Coalesced = "coalesced with the previous parry";
 
         [Theory]
-        [InlineData(60)]
+        [InlineData(80)]
         [InlineData(150)]
         [InlineData(400)]
         public void ConsecutivePerfectParries_GiveOneDistinctPulseEach_NeverALongerMergedOne(int spacingMs)
@@ -835,22 +835,22 @@ namespace DualSenseHaptics.Core.Tests
         }
 
         [Fact]
-        public void ConsecutivePerfectParries_60msApart_StayDistinctAt60Fps()
+        public void ConsecutivePerfectParries_90msApart_StayDistinctAt60Fps()
         {
             double frame = 1.0 / 60.0;
             var rig = new TestRig();
             ParryKit.PlayOnGrid(rig, frame, 2.0,
                 (0.50, HapticEvent.ParryPerfect(1)),
-                (0.56, HapticEvent.ParryPerfect(2)),
-                (0.62, HapticEvent.ParryPerfect(3)),
-                (0.68, HapticEvent.ParryPerfect(4)),
-                (0.74, HapticEvent.ParryPerfect(5)));
+                (0.59, HapticEvent.ParryPerfect(2)),
+                (0.68, HapticEvent.ParryPerfect(3)),
+                (0.77, HapticEvent.ParryPerfect(4)),
+                (0.86, HapticEvent.ParryPerfect(5)));
 
             var bursts = rig.RumbleBursts();
             Assert.Equal(5, bursts.Count);
             for (int i = 0; i < 5; i++)
             {
-                ParryKit.StartsRightAfter(0.5 + i * 0.06, bursts[i], frame);
+                ParryKit.StartsRightAfter(0.5 + i * 0.09, bursts[i], frame);
                 ParryKit.Lasts(0.045, bursts[i], frame);
             }
             ParryKit.SilentFrom(rig, bursts[4].End);
@@ -860,8 +860,7 @@ namespace DualSenseHaptics.Core.Tests
         public void ConsecutivePerfectParries_60msApart_DoNotDependOnWhereTheTicksFall()
         {
             // 60 fps, ticks at k/60 s. The first pulse ends (45 ms) at 0.5505, just after the tick at 0.5500;
-            // the second parry arrives at 0.5655, just before the tick at 0.5667. Same spacing as in
-            // ConsecutivePerfectParries_GiveOneDistinctPulseEach (60 ms), only the phase of the ticks differs.
+            // the second parry arrives at 0.5655, just before the tick at 0.5667: the two still stay apart.
             var rig = new TestRig();
             ParryKit.PlayOnGrid(rig, 1.0 / 60.0, 2.0,
                 (0.5055, HapticEvent.ParryPerfect(1)),
@@ -1517,7 +1516,7 @@ namespace DualSenseHaptics.Core.Tests
             ParryKit.SendAt(rig, 0.5, HapticEvent.ParryPerfect(1));
             ParryKit.RunTo(rig, 1.0);
 
-            var tuned = new HapticSettings { MasterIntensity = 0.5f };
+            var tuned = Reference.Settings(x => x.MasterIntensity = 0.5f);
             tuned.ParryPerfect.DurationMs = 90;
             rig.Engine.Settings = tuned;
             Assert.Same(tuned, rig.Engine.Settings);
@@ -3747,7 +3746,7 @@ namespace DualSenseHaptics.Core.Tests
         public void RecordedParrySession_ReplaysToTheSameDecisionsEffectsAndPulses()
         {
             TestRig live = Record();
-            ReplayResult replay = HapticReplay.Run(Lines(live));
+            ReplayResult replay = HapticReplay.Run(Lines(live), Reference.Settings());
 
             Assert.Equal(10, replay.EventsReplayed);
             Assert.Equal(0, replay.LinesIgnored);
@@ -3778,7 +3777,7 @@ namespace DualSenseHaptics.Core.Tests
         public void RecordedParrySession_ReplayedWithOtherSettings_FollowsTheNewSettings()
         {
             TestRig live = Record();
-            var tuned = new HapticSettings();
+            var tuned = Reference.Settings();
             tuned.ParryLate.HeuristicEnabled = false;
             tuned.ParryPerfect.DurationMs = 100;
             ReplayResult replay = HapticReplay.Run(Lines(live), tuned);
@@ -3812,8 +3811,8 @@ namespace DualSenseHaptics.Core.Tests
             List<string> second = Lines(Record());
             Assert.Equal(first, second);
 
-            ReplayResult a = HapticReplay.Run(first);
-            ReplayResult b = HapticReplay.Run(first);
+            ReplayResult a = HapticReplay.Run(first, Reference.Settings());
+            ReplayResult b = HapticReplay.Run(first, Reference.Settings());
             Assert.NotEmpty(a.Calls);
             Assert.Equal(
                 string.Join("\n", a.Calls.Select(c => c.ToString())),

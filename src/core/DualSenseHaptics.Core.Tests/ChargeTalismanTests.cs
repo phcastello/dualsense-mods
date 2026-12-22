@@ -1268,7 +1268,7 @@ namespace DualSenseHaptics.Core.Tests
             // The log holds only a fraction of the 120 per-frame reports per second: it must still be enough
             // for the replay not to see the charge or the preparation as interrupted.
             List<string> lines = rig.Log.Records.Select(r => r.ToJson()).ToList();
-            ReplayResult replay = HapticReplay.Run(lines);
+            ReplayResult replay = HapticReplay.Run(lines, Reference.Settings());
 
             Assert.Equal(0, replay.LinesIgnored);
             Assert.True(replay.EndedNeutral);
@@ -1324,7 +1324,7 @@ namespace DualSenseHaptics.Core.Tests
             string[] recorded = rig.Log.Records.Where(r => r.Type == HapticLogRecord.TypeEvent).Select(r => r.Name).ToArray();
             Assert.Equal(taps * 4, recorded.Length);
 
-            ReplayResult replay = HapticReplay.Run(rig.Log.Records.Select(r => r.ToJson()));
+            ReplayResult replay = HapticReplay.Run(rig.Log.Records.Select(r => r.ToJson()), Reference.Settings());
 
             Assert.Equal(taps * 4, replay.EventsReplayed);
             string[] replayed = replay.Log.Where(r => r.Type == HapticLogRecord.TypeEvent).Select(r => r.Name).ToArray();

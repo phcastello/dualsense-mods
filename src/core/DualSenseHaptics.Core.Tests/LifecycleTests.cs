@@ -389,7 +389,7 @@ namespace DualSenseHaptics.Core.Tests
         public readonly LifecycleClock Clock;
         public readonly LifecycleScriptedOutput Output;
         public readonly MemoryHapticLog Log = new MemoryHapticLog();
-        public readonly HapticSettings Settings = new HapticSettings();
+        public readonly HapticSettings Settings = Reference.Settings();
         public readonly HapticEngine Engine;
 
         /// <summary>Extra work to run every frame before the engine tick.</summary>
@@ -2059,7 +2059,7 @@ namespace DualSenseHaptics.Core.Tests
         [MemberData(nameof(Pairs))]
         public void TwoEffectsStartedTogether_OnlyTheHigherPriorityOneIsFelt_NeverASum(string high, string low, bool highSubmittedFirst)
         {
-            var settings = new HapticSettings();
+            var settings = Reference.Settings();
             double window = SecondsOf(high, settings);
             double total = Math.Max(window, SecondsOf(low, settings)) + 1.0;
 
@@ -2100,7 +2100,7 @@ namespace DualSenseHaptics.Core.Tests
         [InlineData(false)]
         public void PreparationAndTheGamesRumble_StartedTogether_EachMotorGetsTheStrongerOfTheTwo_NeverASum(bool prepareSubmittedFirst)
         {
-            var settings = new HapticSettings();
+            var settings = Reference.Settings();
             double native = SecondsOf("Native", settings);
             double total = native + 1.0;
 
@@ -2143,7 +2143,7 @@ namespace DualSenseHaptics.Core.Tests
         [InlineData("ParryImprecise", "ParryPerfect")]
         public void TwoParryEffectsStartedTogether_TheLaterOneReplacesTheEarlier_AfterAShortSilence_NeverASum(string first, string second)
         {
-            var settings = new HapticSettings();
+            var settings = Reference.Settings();
             int gapTicks = (int)Math.Round(settings.RetriggerGapMs / 1000.0 / Frame);
             Assert.Equal(3, gapTicks);   // 25 ms at 120 fps
 
@@ -2171,7 +2171,7 @@ namespace DualSenseHaptics.Core.Tests
         [Fact]
         public void LowerPriorityEffect_ContinuesOnItsOwnClock_AfterTheHigherOneEnds()
         {
-            var settings = new HapticSettings();
+            var settings = Reference.Settings();
             double pulse = settings.ParryPerfect.DurationMs / 1000.0;
             List<LifecycleUtil.Sample> damageAlone = Trace("Damage", null, 1.0);
             List<LifecycleUtil.Sample> both = Trace("ParryPerfect", "Damage", 1.0);
@@ -2888,7 +2888,7 @@ namespace DualSenseHaptics.Core.Tests
             // No settings at all means the defaults, not a crash.
             b.Engine.Settings = null!;
             Assert.NotNull(b.Engine.Settings);
-            Assert.Equal(new HapticSettings().MaxEffectMs, b.Engine.Settings.MaxEffectMs);
+            Assert.Equal(Reference.Settings().MaxEffectMs, b.Engine.Settings.MaxEffectMs);
             b.Send(HapticEvent.Health(100f, 100f));
             b.Send(HapticEvent.Revive(100f, 100f));
             b.Run(6.0);

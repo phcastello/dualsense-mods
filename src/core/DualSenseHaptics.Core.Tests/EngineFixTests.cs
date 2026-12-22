@@ -177,7 +177,7 @@ namespace DualSenseHaptics.Core.Tests
         public readonly EngineFixClock Clock;
         public readonly RecordingOutput Output;
         public readonly MemoryHapticLog Log = new MemoryHapticLog();
-        public readonly HapticSettings Settings = new HapticSettings();
+        public readonly HapticSettings Settings = Reference.Settings();
         public readonly HapticEngine Engine;
         public Action? EveryFrame;
 
@@ -748,7 +748,7 @@ namespace DualSenseHaptics.Core.Tests
         }
 
         [Fact]
-        public void PulseAlreadySwitchedOffByATick_DoesNotDelayTheNextOne()
+        public void PulseAlreadySwitchedOffByATick_DelaysTheNextOne_OnlyByTheRestOfTheSilence()
         {
             var b = new EngineFixBench();
             b.Run(0.5);
@@ -759,9 +759,19 @@ namespace DualSenseHaptics.Core.Tests
             double t2 = b.Now;
             Assert.Equal("ok", b.Send(HapticEvent.ParryPerfect(2)));
             b.Engine.Tick();
-            Assert.True(b.Output.IsRumbling);              // the silence was there already: no extra wait
+            Assert.False(b.Output.IsRumbling);             // the motors stopped only a moment ago
             b.Run(1.0);
-            Assert.Equal(t2, EngineFixKit.Bursts(b.Output.Calls)[1].Start, 6);
+            var bursts = EngineFixKit.Bursts(b.Output.Calls);
+            Assert.InRange(bursts[0].End, 0.5, t2);
+            EngineFixKit.Between(bursts[0].End + Gap, bursts[0].End + Gap + EngineFixKit.Frame, bursts[1].Start, "start of the second");
+
+            // After the whole silence there is nothing left to wait for.
+            double t3 = b.Now;
+            b.Send(HapticEvent.ParryPerfect(3));
+            b.Engine.Tick();
+            Assert.True(b.Output.IsRumbling);
+            b.Run(1.0);
+            Assert.Equal(t3, EngineFixKit.Bursts(b.Output.Calls)[2].Start, 6);
         }
 
         [Theory]
@@ -1266,7 +1276,7 @@ namespace DualSenseHaptics.Core.Tests
             var clock = new EngineFixClock(real) { Read = t => t + 1e-6 * ++reads };       // like a stopwatch: every reading is later
             var output = new EngineFixFlakyOutput(real, 1) { Mode = EngineFixFlakyOutput.Behaviour.AlwaysThrows };
             var log = new MemoryHapticLog();
-            var engine = new HapticEngine(clock, output, null, log);
+            var engine = new HapticEngine(clock, output, Reference.Settings(), log);
             engine.Submit(HapticEvent.ParryPerfect(1));
             engine.Tick();
             Assert.Contains(log.Records, r => r.Type == HapticLogRecord.TypeError);
@@ -1703,7 +1713,7 @@ namespace DualSenseHaptics.Core.Tests
             RecordingOutput? healthy = o.Flaky ? null : new RecordingOutput(real);
             EngineFixFlakyOutput? flaky = o.Flaky ? new EngineFixFlakyOutput(real, seed) : null;
             List<OutputCall> calls = healthy != null ? healthy.Calls : flaky!.Calls;
-            var s = new HapticSettings();
+            var s = Reference.Settings();
             if (o.RandomSettings) Randomize(s, new EngineFixRandom(seed + 3000));
             var log = new MemoryHapticLog();
             var engine = new HapticEngine(clock, healthy != null ? healthy : (IHapticOutput)flaky!, s, log);
@@ -1961,7 +1971,7 @@ namespace DualSenseHaptics.Core.Tests
         {
             var real = new ManualClock();
             var output = new EngineFixArrivesButFailsOutput();
-            var engine = new HapticEngine(real, output);
+            var engine = new HapticEngine(real, output, Reference.Settings());
             engine.Submit(HapticEvent.Health(10f, 100f));
             for (int i = 0; i < 60; i++) { real.Advance(EngineFixKit.Frame); engine.Tick(); }
             Assert.True(output.Overridden);

@@ -181,6 +181,7 @@ namespace DualSenseHaptics.Core
         // rumble channel
         private float _sentLow = float.NaN;
         private float _sentHigh = float.NaN;
+        private double _quietSince = double.NegativeInfinity;      // when the motors last went from on to off
         private double _rumbleLastSend = double.NegativeInfinity;
         private double _zeroConfirmAt = double.NaN;    // NaN = nothing to confirm
         private const double StopRetrySeconds = 0.1;
@@ -796,6 +797,13 @@ namespace DualSenseHaptics.Core
                 }
                 LogEffect(now, slot.Kind, "replaced by " + kind, 0f);
             }
+            if (separate && !needsGap && !MotorsOn)
+            {
+                // The motors stopped a moment ago: without the rest of the silence the two would
+                // feel like one longer vibration.
+                double rest = _quietSince + _settings.RetriggerGapMs / 1000.0 - now;
+                if (rest > 0.0 && now >= _quietSince) start = now + rest;
+            }
             Instance inst = new Instance
             {
                 Kind = kind,
@@ -1065,6 +1073,7 @@ namespace DualSenseHaptics.Core
 
             bool wasRumbling = _sentLow > 0f || _sentHigh > 0f;
             OutputStatus status = CallRumble(now, low, high);
+            if (MotorsOn && low <= 0f && high <= 0f) _quietSince = now;
             _sentLow = low;
             _sentHigh = high;
             if (zero)

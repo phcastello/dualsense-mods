@@ -13,7 +13,7 @@ namespace DualSenseHaptics.Core.Tests
         public readonly ManualClock Clock = new ManualClock();
         public readonly RecordingOutput Output;
         public readonly MemoryHapticLog Log = new MemoryHapticLog();
-        public readonly HapticSettings Settings = new HapticSettings();
+        public readonly HapticSettings Settings = Reference.Settings();
         public readonly HapticEngine Engine;
 
         /// <summary>Extra work to run every frame before the engine tick (per-frame game events, demo).</summary>

@@ -142,7 +142,7 @@ namespace DualSenseHaptics.Core.Tests
         {
             var clock = new SteppingClock { Now = 1000.0 };
             var output = new RecordingOutput(new ManualClock());
-            var engine = new HapticEngine(clock, output);
+            var engine = new HapticEngine(clock, output, Reference.Settings());
             var demo = new HapticDemo(engine, clock);
             Assert.True(demo.StartSingle(0));
             double budget = demo.Steps[0].LeadSeconds + demo.Steps[0].PlaySeconds + 0.5;
@@ -165,7 +165,7 @@ namespace DualSenseHaptics.Core.Tests
         {
             var clock = new ManualClock();
             var output = new FlakyLightbar { Answer = OutputStatus.Failed };
-            var engine = new HapticEngine(clock, output);
+            var engine = new HapticEngine(clock, output, Reference.Settings());
             engine.Submit(HapticEvent.Health(10f, 100f));
             for (int i = 0; i < 60; i++)
             {
@@ -214,7 +214,7 @@ namespace DualSenseHaptics.Core.Tests
         {
             var clock = new ManualClock();
             var output = new RecordingOutput(clock);
-            var engine = new HapticEngine(clock, output);
+            var engine = new HapticEngine(clock, output, Reference.Settings());
             engine.Tick();
             clock.Set(0.100);
             engine.Submit(HapticEvent.ParryImprecise(1));
@@ -243,7 +243,7 @@ namespace DualSenseHaptics.Core.Tests
                 {
                     var clock = new ManualClock();
                     var log = new MemoryHapticLog();
-                    var engine = new HapticEngine(clock, new RecordingOutput(clock), null, log);
+                    var engine = new HapticEngine(clock, new RecordingOutput(clock), Reference.Settings(), log);
                     int next = phase;
                     for (int ms = 0; ms <= 210; ms++)
                     {
@@ -509,7 +509,7 @@ namespace DualSenseHaptics.Core.Tests
             var output = new RecordingOutput(clock);
             var log = new BrokenLog { EnabledThrows = where == "enabled", WriteThrows = where == "write", FlushThrows = where == "flush" };
             HapticEngine engine = null!;
-            Assert.Null(Record.Exception(() => engine = new HapticEngine(clock, output, null, log)));
+            Assert.Null(Record.Exception(() => engine = new HapticEngine(clock, output, Reference.Settings(), log)));
             for (int i = 1; i <= 3; i++)
             {
                 Assert.Null(Record.Exception(() => engine.Submit(HapticEvent.ParryPerfect(i))));
@@ -519,6 +519,7 @@ namespace DualSenseHaptics.Core.Tests
                 clock.Advance(0.2);
                 Assert.Null(Record.Exception(() => engine.Tick()));
                 Assert.False(output.IsRumbling);
+                clock.Advance(0.2);                         // past the silence between two parries
             }
             if (where != "flush") Assert.True(log.Writes <= 1);
             Assert.Null(Record.Exception(() => engine.Submit(HapticEvent.Suspend(SuspendReason.Paused))));
@@ -575,7 +576,7 @@ namespace DualSenseHaptics.Core.Tests
         public void DemoCountdown_StaysRight_WhenTheClockStepsBack()
         {
             var clock = new SteppingClock { Now = 1000.0 };
-            var engine = new HapticEngine(clock, new RecordingOutput(new ManualClock()));
+            var engine = new HapticEngine(clock, new RecordingOutput(new ManualClock()), Reference.Settings());
             var demo = new HapticDemo(engine, clock);
             Assert.True(demo.StartSingle(0));
             clock.Now += 0.5;
@@ -605,7 +606,7 @@ namespace DualSenseHaptics.Core.Tests
         public void Replay_OfAFourHourSession_KeepsItsLastEvents()
         {
             string line = new HapticLogRecord { T = 4 * 3600.0, Type = HapticLogRecord.TypeEvent, Name = "ParryPerfect", Status = "ok", Contact = 1 }.ToJson();
-            ReplayResult replay = HapticReplay.Run(new[] { line }, null, 0.1, 1.0);
+            ReplayResult replay = HapticReplay.Run(new[] { line }, Reference.Settings(), 0.1, 1.0);
             Assert.Equal(0, replay.LinesIgnored);
             Assert.Equal(1, replay.EventsReplayed);
         }
@@ -614,7 +615,7 @@ namespace DualSenseHaptics.Core.Tests
         public void ReplayTail_IsLimited()
         {
             string line = new HapticLogRecord { T = 0.5, Type = HapticLogRecord.TypeEvent, Name = "ParryPerfect", Status = "ok", Contact = 1 }.ToJson();
-            Assert.InRange(HapticReplay.Run(new[] { line }, null, 0.1, 7200.0).DurationSeconds, 1.0, 3700.0);
+            Assert.InRange(HapticReplay.Run(new[] { line }, Reference.Settings(), 0.1, 7200.0).DurationSeconds, 1.0, 3700.0);
         }
 
         [Fact]

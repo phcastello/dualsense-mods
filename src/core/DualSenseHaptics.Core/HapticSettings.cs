@@ -10,15 +10,15 @@ namespace DualSenseHaptics.Core
         /// <summary>Multiplies every rumble the mod generates.</summary>
         public float MasterIntensity = 1.0f;
         /// <summary>Hard ceiling for rumble the mod generates, after the master multiplier.</summary>
-        public float MaxRumble = 0.9f;
+        public float MaxRumble = 1.0f;
         /// <summary>Hard ceiling for the length of any finite rumble effect.</summary>
         public int MaxEffectMs = 1500;
         /// <summary>The same event repeated inside this window is a duplicate and is ignored.</summary>
         public int DuplicateWindowMs = 30;
         /// <summary>A second parry of the same kind inside this window does not restart the pulse.</summary>
         public int CoalesceWindowMs = 80;
-        /// <summary>Silence inserted when an effect replaces a still-playing one of its family, so both stay distinct.</summary>
-        public int RetriggerGapMs = 25;
+        /// <summary>Shortest silence between a parry effect and the vibration before it, so both stay distinct.</summary>
+        public int RetriggerGapMs = 45;
         /// <summary>Re-sends an unchanged non-zero rumble this often. 0 disables it.</summary>
         public int RumbleKeepAliveMs = 0;
         /// <summary>After stopping, the stop command is sent once more after this delay.</summary>
@@ -26,12 +26,12 @@ namespace DualSenseHaptics.Core
 
         public ParrySettings ParryPerfect = new ParrySettings
         {
-            DurationMs = 45, Low = 0.30f, High = 1.00f, TextureHz = 0f, TextureDepth = 0f,
+            DurationMs = 100, Low = 1.00f, High = 1.00f, TextureHz = 0f, TextureDepth = 0f,
         };
 
         public ParrySettings ParryImprecise = new ParrySettings
         {
-            DurationMs = 230, Low = 0.60f, High = 0.20f, TextureHz = 14f, TextureDepth = 0.7f,
+            DurationMs = 380, Low = 1.00f, High = 0.50f, TextureHz = 10f, TextureDepth = 0.8f, FadeFraction = 0.2f,
         };
 
         public LateParrySettings ParryLate = new LateParrySettings();
@@ -84,15 +84,17 @@ namespace DualSenseHaptics.Core
     public sealed class ParrySettings
     {
         public bool Enabled = true;
-        public int DurationMs = 45;
+        public int DurationMs = 100;
         /// <summary>Low-frequency (heavy) motor.</summary>
-        public float Low = 0.3f;
+        public float Low = 1.0f;
         /// <summary>High-frequency (light) motor.</summary>
         public float High = 1.0f;
         /// <summary>On/off modulation that gives the effect a grainy texture. 0 disables it.</summary>
         public float TextureHz = 0f;
         /// <summary>How deep the modulation cuts, 0..1.</summary>
         public float TextureDepth = 0f;
+        /// <summary>Share of the length, at the end, in which it fades to nothing. 0 = stops dry.</summary>
+        public float FadeFraction = 0f;
 
         internal void Sanitize(int maxEffectMs)
         {
@@ -101,6 +103,7 @@ namespace DualSenseHaptics.Core
             High = MathUtil.Clamp01(High);
             TextureHz = MathUtil.Clamp(TextureHz, 0f, 60f);
             TextureDepth = MathUtil.Clamp01(TextureDepth);
+            FadeFraction = MathUtil.Clamp01(FadeFraction);
         }
     }
 
@@ -110,10 +113,10 @@ namespace DualSenseHaptics.Core
         public bool Enabled = true;
         /// <summary>Lets the engine infer lateness from "parryable impact, then press". Off = only direct ParryLate events.</summary>
         public bool HeuristicEnabled = true;
-        public int PulseMs = 40;
-        public int GapMs = 80;
-        public float Low = 0.15f;
-        public float High = 0.85f;
+        public int PulseMs = 70;
+        public int GapMs = 110;
+        public float Low = 0.90f;
+        public float High = 1.00f;
         /// <summary>A press this long after the impact still counts as late.</summary>
         public int WindowMs = 180;
         /// <summary>A press must come at least this long after the impact (same-instant presses are ambiguous).</summary>
@@ -161,15 +164,17 @@ namespace DualSenseHaptics.Core
     {
         public bool Enabled = true;
         /// <summary>Intensity of the smallest noticeable hit.</summary>
-        public float MinIntensity = 0.30f;
+        public float MinIntensity = 0.45f;
         /// <summary>Intensity of a hit that takes <see cref="FullScaleFraction"/> of max health or more.</summary>
-        public float MaxIntensity = 0.90f;
-        public int MinMs = 110;
-        public int MaxMs = 320;
+        public float MaxIntensity = 1.00f;
+        public int MinMs = 160;
+        public int MaxMs = 500;
         /// <summary>Fraction of max health lost in one hit that maps to the strongest impact.</summary>
-        public float FullScaleFraction = 0.30f;
+        public float FullScaleFraction = 0.25f;
         /// <summary>High-frequency motor relative to the low-frequency one.</summary>
-        public float HighRatio = 0.55f;
+        public float HighRatio = 0.90f;
+        /// <summary>Share of the length, at the end, in which the impact fades to nothing.</summary>
+        public float FadeFraction = 0.35f;
         /// <summary>Hits closer than this are felt as one impact with the summed loss.</summary>
         public int CombineWindowMs = 80;
 
@@ -181,6 +186,7 @@ namespace DualSenseHaptics.Core
             MaxMs = HapticSettings.ClampInt(MaxMs, MinMs, maxEffectMs);
             FullScaleFraction = MathUtil.Clamp(FullScaleFraction, 0.01f, 1f);
             HighRatio = MathUtil.Clamp01(HighRatio);
+            FadeFraction = MathUtil.Clamp01(FadeFraction);
             CombineWindowMs = HapticSettings.ClampInt(CombineWindowMs, 0, 1000);
         }
     }
@@ -238,8 +244,8 @@ namespace DualSenseHaptics.Core
     public sealed class TalismanSettings
     {
         public bool Enabled = true;
-        public float PrepareStartIntensity = 0.06f;
-        public float PrepareEndIntensity = 0.50f;
+        public float PrepareStartIntensity = 0.25f;
+        public float PrepareEndIntensity = 0.80f;
         /// <summary>Time to reach the end intensity when the game gives no real progress.</summary>
         public int PrepareRampMs = 1200;
         /// <summary>The preparation rumble is dropped after this long, whatever the game says.</summary>
@@ -247,9 +253,11 @@ namespace DualSenseHaptics.Core
         public float PrepareHighRatio = 0.6f;
         /// <summary>If no "still preparing" arrives for this long, the preparation is treated as interrupted.</summary>
         public int StaleMs = 350;
-        public int DetonationMs = 160;
-        public float DetonationLow = 0.95f;
-        public float DetonationHigh = 0.75f;
+        public int DetonationMs = 350;
+        public float DetonationLow = 1.00f;
+        public float DetonationHigh = 1.00f;
+        /// <summary>Share of the detonation, at the end, in which it fades to nothing.</summary>
+        public float DetonationFadeFraction = 0.35f;
 
         internal void Sanitize(int maxEffectMs)
         {
@@ -262,15 +270,16 @@ namespace DualSenseHaptics.Core
             DetonationMs = HapticSettings.ClampInt(DetonationMs, 20, maxEffectMs);
             DetonationLow = MathUtil.Clamp01(DetonationLow);
             DetonationHigh = MathUtil.Clamp01(DetonationHigh);
+            DetonationFadeFraction = MathUtil.Clamp01(DetonationFadeFraction);
         }
     }
 
     public sealed class DeathSettings
     {
         public bool Enabled = true;
-        public int DurationMs = 650;
-        public float StartIntensity = 0.85f;
-        public float HighRatio = 0.4f;
+        public int DurationMs = 1000;
+        public float StartIntensity = 1.00f;
+        public float HighRatio = 0.7f;
         /// <summary>After death, a health snapshot above zero this long later counts as an implicit revive. 0 disables it.</summary>
         public int ImplicitReviveMs = 2000;
 

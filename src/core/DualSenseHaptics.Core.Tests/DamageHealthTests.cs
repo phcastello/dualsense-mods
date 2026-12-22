@@ -117,7 +117,7 @@ namespace DualSenseHaptics.Core.Tests
     {
         private static HapticSettings Defaults()
         {
-            var s = new HapticSettings();
+            var s = Reference.Settings();
             s.Sanitize();
             return s;
         }
@@ -299,7 +299,7 @@ namespace DualSenseHaptics.Core.Tests
         [Fact]
         public void DamageSettings_Sanitize_ClampsEveryValueIntoASafeRange()
         {
-            var s = new HapticSettings();
+            var s = Reference.Settings();
             s.Damage.MinIntensity = -1f;
             s.Damage.MaxIntensity = 5f;
             s.Damage.MinMs = 1;
@@ -347,7 +347,7 @@ namespace DualSenseHaptics.Core.Tests
         [Fact]
         public void LowHealthSettings_Sanitize_ClampsEveryValueIntoASafeRange()
         {
-            var s = new HapticSettings();
+            var s = Reference.Settings();
             Assert.Equal(0.25f, s.LowHealth.EnterFraction);
             Assert.Equal(0.30f, s.LowHealth.ExitFraction);
             Assert.True(s.LowHealth.Enabled);
@@ -2349,7 +2349,7 @@ namespace DualSenseHaptics.Core.Tests
             rig.Run(0.2);
 
             List<string> lines = rig.Log.Records.Select(r => r.ToJson()).ToList();
-            ReplayResult replay = HapticReplay.Run(lines);
+            ReplayResult replay = HapticReplay.Run(lines, Reference.Settings());
             Assert.Equal(0, replay.LinesIgnored);
             Assert.Equal(3, replay.EventsReplayed);   // Health, Health, HealthUnknown
             Assert.Contains(replay.Calls, c => c.Kind == OutputCallKind.Lightbar);
@@ -2357,7 +2357,7 @@ namespace DualSenseHaptics.Core.Tests
             Assert.True(replay.EndedNeutral);
 
             // Without that line the replayed alert would simply go on.
-            ReplayResult without = HapticReplay.Run(lines.Where(l => !l.Contains("HealthUnknown")));
+            ReplayResult without = HapticReplay.Run(lines.Where(l => !l.Contains("HealthUnknown")), Reference.Settings());
             Assert.Equal(2, without.EventsReplayed);
             Assert.False(without.EndedNeutral);
             Assert.DoesNotContain(without.Calls, c => c.Kind == OutputCallKind.LightbarRestore);

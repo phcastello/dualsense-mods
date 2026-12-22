@@ -205,7 +205,7 @@ namespace NineSolsDualSense
             I("13. Advanced", "MaxEffectMs", d.MaxEffectMs, 50, 5000, "Hard ceiling for the length of any finite effect.", (s, v) => s.MaxEffectMs = v);
             I("13. Advanced", "DuplicateWindowMs", d.DuplicateWindowMs, 0, 500, "The same event repeated inside this window is ignored.", (s, v) => s.DuplicateWindowMs = v);
             I("13. Advanced", "CoalesceWindowMs", d.CoalesceWindowMs, 0, 1000, "A second parry of the same kind inside this window does not restart the pulse.", (s, v) => s.CoalesceWindowMs = v);
-            I("13. Advanced", "RetriggerGapMs", d.RetriggerGapMs, 0, 200, "Silence inserted between consecutive effects of one family.", (s, v) => s.RetriggerGapMs = v);
+            I("13. Advanced", "RetriggerGapMs", d.RetriggerGapMs, 0, 200, "Shortest silence between a parry effect and the vibration before it.", (s, v) => s.RetriggerGapMs = v);
             I("13. Advanced", "ZeroConfirmMs", d.ZeroConfirmMs, 0, 2000, "After stopping, the stop command is sent once more after this delay.", (s, v) => s.ZeroConfirmMs = v);
             I("13. Advanced", "RumbleKeepAliveMs", d.RumbleKeepAliveMs, 0, 5000, "Re-sends an unchanged vibration this often. 0 = off.", (s, v) => s.RumbleKeepAliveMs = v);
             I("13. Advanced", "GameRumbleReplaceWindowMs", d.Native.ReplaceWindowMs, 0, 2000,

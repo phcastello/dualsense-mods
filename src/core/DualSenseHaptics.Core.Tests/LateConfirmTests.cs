@@ -607,7 +607,7 @@ namespace DualSenseHaptics.Core.Tests
         [Fact]
         public void Defaults_DoNotWaitByThemselves_AndGiveUpAfterOneSecond()
         {
-            var s = new HapticSettings();
+            var s = Reference.Settings();
             Assert.Equal(0, s.ParryLate.ConfirmMs);
             Assert.Equal(1000, s.ParryLate.ConfirmMaxMs);
             s.Sanitize();
@@ -725,7 +725,7 @@ namespace DualSenseHaptics.Core.Tests
         [InlineData(50, 0, 50, 100)]
         public void Sanitize_BoundsBothTimes(int confirm, int max, int expectedConfirm, int expectedMax)
         {
-            var s = new HapticSettings();
+            var s = Reference.Settings();
             s.ParryLate.ConfirmMs = confirm;
             s.ParryLate.ConfirmMaxMs = max;
             for (int i = 0; i < 2; i++)
@@ -809,7 +809,7 @@ namespace DualSenseHaptics.Core.Tests
         {
             var game = new LateConfirmGame().Impact(0.50, 9).HeldPress(0.58);
             TestRig rig = game.Rig;
-            var tuned = new HapticSettings();
+            var tuned = Reference.Settings();
             tuned.ParryLate.PulseMs = 60;
             tuned.ParryLate.GapMs = 120;
             tuned.ParryLate.Low = 0.40f;
@@ -1294,7 +1294,7 @@ namespace DualSenseHaptics.Core.Tests
 
         private static HapticSettings Tuned(int pulse, int gap, int limit)
         {
-            var s = new HapticSettings { MaxEffectMs = limit };
+            var s = Reference.Settings(x => x.MaxEffectMs = limit);
             s.ParryLate.PulseMs = pulse;
             s.ParryLate.GapMs = gap;
             s.Sanitize();
@@ -1674,7 +1674,7 @@ namespace DualSenseHaptics.Core.Tests
         {
             Action<HapticSettings> tune = s => s.ParryLate.ConfirmMs = confirmMs;
             TestRig live = Record(tune);
-            var settings = new HapticSettings();
+            var settings = Reference.Settings();
             tune(settings);
             ReplayResult replay = HapticReplay.Run(Lines(live), settings);
 
@@ -1699,7 +1699,7 @@ namespace DualSenseHaptics.Core.Tests
         {
             // The same presses, from a game that says nothing about its buffer: every clean late press is said at once.
             List<string> lines = Lines(Record()).Where(l => !l.Contains("ParryPressStatus")).ToList();
-            ReplayResult replay = HapticReplay.Run(lines);
+            ReplayResult replay = HapticReplay.Run(lines, Reference.Settings());
 
             Assert.Empty(LateConfirmKit.LateNotes(replay.Log));
             Assert.DoesNotContain(replay.Log, r => r.Status == LateConfirmKit.Waiting);

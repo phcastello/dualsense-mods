@@ -274,23 +274,23 @@ namespace DualSenseHaptics.Core.Tests
         /// </summary>
         private static readonly Bound[] Bounds =
         {
-            B("MasterIntensity", 1.0, 0, 2), B("MaxRumble", 0.9, 0, 1), B("MaxEffectMs", 1500, 50, 5000),
-            B("DuplicateWindowMs", 30, 0, 500), B("CoalesceWindowMs", 80, 0, 1000), B("RetriggerGapMs", 25, 0, 200),
+            B("MasterIntensity", 1.0, 0, 2), B("MaxRumble", 1.0, 0, 1), B("MaxEffectMs", 1500, 50, 5000),
+            B("DuplicateWindowMs", 30, 0, 500), B("CoalesceWindowMs", 80, 0, 1000), B("RetriggerGapMs", 45, 0, 200),
             B("RumbleKeepAliveMs", 0, 0, 5000), B("ZeroConfirmMs", 120, 0, 2000),
 
-            B("ParryPerfect.DurationMs", 45, 10, 1500), B("ParryPerfect.Low", 0.30, 0, 1), B("ParryPerfect.High", 1.0, 0, 1),
-            B("ParryPerfect.TextureHz", 0, 0, 60), B("ParryPerfect.TextureDepth", 0, 0, 1),
+            B("ParryPerfect.DurationMs", 100, 10, 1500), B("ParryPerfect.Low", 1.0, 0, 1), B("ParryPerfect.High", 1.0, 0, 1),
+            B("ParryPerfect.TextureHz", 0, 0, 60), B("ParryPerfect.TextureDepth", 0, 0, 1), B("ParryPerfect.FadeFraction", 0, 0, 1),
 
-            B("ParryImprecise.DurationMs", 230, 10, 1500), B("ParryImprecise.Low", 0.60, 0, 1), B("ParryImprecise.High", 0.20, 0, 1),
-            B("ParryImprecise.TextureHz", 14, 0, 60), B("ParryImprecise.TextureDepth", 0.7, 0, 1),
+            B("ParryImprecise.DurationMs", 380, 10, 1500), B("ParryImprecise.Low", 1.0, 0, 1), B("ParryImprecise.High", 0.50, 0, 1),
+            B("ParryImprecise.TextureHz", 10, 0, 60), B("ParryImprecise.TextureDepth", 0.8, 0, 1), B("ParryImprecise.FadeFraction", 0.2, 0, 1),
 
-            B("ParryLate.PulseMs", 40, 10, 200), B("ParryLate.GapMs", 80, 20, 400), B("ParryLate.Low", 0.15, 0, 1), B("ParryLate.High", 0.85, 0, 1),
+            B("ParryLate.PulseMs", 70, 10, 200), B("ParryLate.GapMs", 110, 20, 400), B("ParryLate.Low", 0.90, 0, 1), B("ParryLate.High", 1.0, 0, 1),
             B("ParryLate.WindowMs", 180, 20, 1000), B("ParryLate.MinDelayMs", 1, 0, 180), B("ParryLate.PrePressGuardMs", 450, 0, 5000),
             B("ParryLate.AmbiguityWindowMs", 250, 0, 5000), B("ParryLate.CooldownMs", 400, 0, 10000),
             B("ParryLate.ConfirmMs", 0, 0, 1000), B("ParryLate.ConfirmMaxMs", 1000, 100, 5000),
 
-            B("Damage.MinIntensity", 0.30, 0, 1), B("Damage.MaxIntensity", 0.90, 0.30, 1), B("Damage.MinMs", 110, 20, 1500),
-            B("Damage.MaxMs", 320, 110, 1500), B("Damage.FullScaleFraction", 0.30, 0.01, 1), B("Damage.HighRatio", 0.55, 0, 1),
+            B("Damage.MinIntensity", 0.45, 0, 1), B("Damage.MaxIntensity", 1.0, 0.45, 1), B("Damage.MinMs", 160, 20, 1500),
+            B("Damage.MaxMs", 500, 160, 1500), B("Damage.FullScaleFraction", 0.25, 0.01, 1), B("Damage.HighRatio", 0.90, 0, 1), B("Damage.FadeFraction", 0.35, 0, 1),
             B("Damage.CombineWindowMs", 80, 0, 1000),
 
             B("LowHealth.EnterFraction", 0.25, 0.01, 0.95), B("LowHealth.ExitFraction", 0.30, 0.25, 1), B("LowHealth.BeatsPerMinute", 75, 30, 180),
@@ -300,11 +300,12 @@ namespace DualSenseHaptics.Core.Tests
             B("Charge.StartPosition", 0.10, 0, 0.9), B("Charge.MinStrength", 0.15, 0, 1), B("Charge.MaxStrength", 0.85, 0.15, 1),
             B("Charge.StaleMs", 350, 150, 5000), B("Charge.UpdateHz", 20, 2, 60),
 
-            B("Talisman.PrepareStartIntensity", 0.06, 0, 1), B("Talisman.PrepareEndIntensity", 0.50, 0, 1), B("Talisman.PrepareRampMs", 1200, 50, 20000),
+            B("Talisman.PrepareStartIntensity", 0.25, 0, 1), B("Talisman.PrepareEndIntensity", 0.80, 0, 1), B("Talisman.PrepareRampMs", 1200, 50, 20000),
             B("Talisman.PrepareMaxMs", 8000, 200, 30000), B("Talisman.PrepareHighRatio", 0.6, 0, 1), B("Talisman.StaleMs", 350, 150, 5000),
-            B("Talisman.DetonationMs", 160, 20, 1500), B("Talisman.DetonationLow", 0.95, 0, 1), B("Talisman.DetonationHigh", 0.75, 0, 1),
+            B("Talisman.DetonationMs", 350, 20, 1500), B("Talisman.DetonationLow", 1.0, 0, 1), B("Talisman.DetonationHigh", 1.0, 0, 1),
+            B("Talisman.DetonationFadeFraction", 0.35, 0, 1),
 
-            B("Death.DurationMs", 650, 50, 1500), B("Death.StartIntensity", 0.85, 0, 1), B("Death.HighRatio", 0.4, 0, 1),
+            B("Death.DurationMs", 1000, 50, 1500), B("Death.StartIntensity", 1.0, 0, 1), B("Death.HighRatio", 0.7, 0, 1),
             B("Death.ImplicitReviveMs", 2000, 0, 60000),
 
             B("Native.Intensity", 1.0, 0, 1), B("Native.ReplaceWindowMs", 120, 0, 2000), B("Native.SuppressAfterMs", 150, 0, 5000),
@@ -419,8 +420,9 @@ namespace DualSenseHaptics.Core.Tests
             // The preparation grows, and stays clearly below the impact that confirms it.
             Assert.True(s.Talisman.PrepareStartIntensity < s.Talisman.PrepareEndIntensity);
             Assert.True(s.Talisman.PrepareEndIntensity < s.Talisman.DetonationLow);
-            // Damage is limited; death is short.
-            Assert.True(s.Damage.MaxIntensity < 1f && s.MaxRumble < 1f);
+            // Damage grows with the loss and has a limit in strength and length; death is short.
+            Assert.True(s.Damage.MinIntensity < s.Damage.MaxIntensity && s.Damage.MinMs < s.Damage.MaxMs);
+            Assert.True(s.Damage.MaxIntensity <= 1f && s.Damage.MaxMs <= 500);
             Assert.InRange(s.Death.DurationMs, 200, 1000);
             Assert.True(s.Death.DurationMs <= s.MaxEffectMs);
             // The game's own vibration is kept, at its own strength.
@@ -726,14 +728,14 @@ namespace DualSenseHaptics.Core.Tests
         public void LogAndReplay_DoNotDependOnTheMachinesCulture(string culture)
         {
             List<string> lines = CoverageGapKit.Lines(LifecycleUtil.ScriptedSession().Log.Records);
-            string expected = CoverageGapKit.Dump(HapticReplay.Run(lines).Calls);
+            string expected = CoverageGapKit.Dump(HapticReplay.Run(lines, Reference.Settings()).Calls);
             string text = new OutputCall { Time = 1.5, Kind = OutputCallKind.Rumble, A = 0.25f, B = 0.5f }.ToString();
             Assert.Equal("1.500 Rumble 0.25 0.5 0 Sent", text);
 
             CoverageGapKit.WithCulture(culture, () =>
             {
                 Assert.Equal(lines, CoverageGapKit.Lines(LifecycleUtil.ScriptedSession().Log.Records));
-                Assert.Equal(expected, CoverageGapKit.Dump(HapticReplay.Run(lines).Calls));
+                Assert.Equal(expected, CoverageGapKit.Dump(HapticReplay.Run(lines, Reference.Settings()).Calls));
                 Assert.Equal(text, new OutputCall { Time = 1.5, Kind = OutputCallKind.Rumble, A = 0.25f, B = 0.5f }.ToString());
             });
         }
@@ -932,7 +934,7 @@ namespace DualSenseHaptics.Core.Tests
         {
             var writer = new CoverageGapWriter();
             var clock = new ManualClock();
-            var engine = new HapticEngine(clock, new RecordingOutput(clock), null, new JsonlHapticLog(writer));
+            var engine = new HapticEngine(clock, new RecordingOutput(clock), Reference.Settings(), new JsonlHapticLog(writer));
             engine.Tick();
             engine.Submit(HapticEvent.ParryPerfect(1));
             clock.Advance(0.01);
@@ -1042,7 +1044,7 @@ namespace DualSenseHaptics.Core.Tests
             {
                 var clock = new ManualClock();
                 var output = new RecordingOutput(clock);
-                var engine = new HapticEngine(clock, output, null, log);
+                var engine = new HapticEngine(clock, output, Reference.Settings(), log);
                 Action<double> run = seconds =>
                 {
                     for (int i = 0; i < (int)Math.Round(seconds / CoverageGapKit.Frame); i++)
@@ -1147,7 +1149,7 @@ namespace DualSenseHaptics.Core.Tests
         {
             var clock = new ManualClock();
             var output = new RecordingOutput(clock);
-            var engine = new HapticEngine(clock, output, null, new CoverageGapThrowingLog());
+            var engine = new HapticEngine(clock, output, Reference.Settings(), new CoverageGapThrowingLog());
 
             Assert.Null(Record.Exception(() => engine.Submit(HapticEvent.ParryPerfect(1))));
             clock.Advance(CoverageGapKit.Frame);
@@ -1193,7 +1195,7 @@ namespace DualSenseHaptics.Core.Tests
                 foreach (HapticLogRecord r in live.Log.Records) log.Write(r);
             }
 
-            ReplayResult replay = HapticReplay.Run(File.ReadLines(path));
+            ReplayResult replay = HapticReplay.Run(File.ReadLines(path), Reference.Settings());
             Directory.Delete(dir, true);
 
             Assert.Equal(0, replay.LinesIgnored);
@@ -1214,7 +1216,7 @@ namespace DualSenseHaptics.Core.Tests
             var run = new CoverageGapDemo();
             Assert.True(run.Demo.StartAll());
             run.RunToTheEnd();
-            ReplayResult replay = HapticReplay.Run(CoverageGapKit.Lines(run.Rig.Log.Records));
+            ReplayResult replay = HapticReplay.Run(CoverageGapKit.Lines(run.Rig.Log.Records), Reference.Settings());
 
             Assert.True(replay.EndedNeutral);
             Assert.Equal(LifecycleUtil.EffectStarts(run.Rig.Log.Records), LifecycleUtil.EffectStarts(replay.Log));
@@ -1241,7 +1243,7 @@ namespace DualSenseHaptics.Core.Tests
                 "{\"t\":0.2,\"type\":\"event\",\"name\":\"FromANewerVersion\"}",
                 Line(0.3, HapticEvent.Death()).Substring(0, 20),                                    // cut off while being written
             };
-            ReplayResult replay = HapticReplay.Run(lines);
+            ReplayResult replay = HapticReplay.Run(lines, Reference.Settings());
             Assert.Equal(1, replay.EventsReplayed);
             Assert.Equal(6, replay.LinesIgnored);
             Assert.Equal(new[] { "ParryPerfect" }, LifecycleUtil.EffectStarts(replay.Log));
@@ -1255,8 +1257,8 @@ namespace DualSenseHaptics.Core.Tests
             {
                 Line(0.2, HapticEvent.ParryPerfect(1)), Line(0.6, HapticEvent.Damage(30f, 70f, 100f, 2)), Line(1.2, HapticEvent.ParryImprecise(3)),
             };
-            ReplayResult expected = HapticReplay.Run(ordered);
-            ReplayResult actual = HapticReplay.Run(new[] { ordered[2], ordered[0], ordered[1] });
+            ReplayResult expected = HapticReplay.Run(ordered, Reference.Settings());
+            ReplayResult actual = HapticReplay.Run(new[] { ordered[2], ordered[0], ordered[1] }, Reference.Settings());
             Assert.Equal(new[] { "ParryPerfect", "Damage", "ParryImprecise" }, LifecycleUtil.EffectStarts(actual.Log));
             Assert.Equal(CoverageGapKit.Dump(expected.Calls), CoverageGapKit.Dump(actual.Calls));
         }
@@ -1270,7 +1272,7 @@ namespace DualSenseHaptics.Core.Tests
         public void StepAndTail_AreMadeUsable_AndTheReplayAlwaysEnds(double step, double effectiveStep)
         {
             string[] lines = { Line(0.5, HapticEvent.ParryPerfect(1)) };
-            ReplayResult replay = HapticReplay.Run(lines, null, step, 1.0);
+            ReplayResult replay = HapticReplay.Run(lines, Reference.Settings(), step, 1.0);
             Assert.Equal(1, replay.EventsReplayed);
             Assert.InRange(replay.DurationSeconds, 1.5 - 1e-6, 1.5 + effectiveStep + 1e-6);
             Assert.Single(replay.Calls, CoverageGapKit.IsOn);
@@ -1283,17 +1285,17 @@ namespace DualSenseHaptics.Core.Tests
             string[] lines = { Line(0.5, HapticEvent.ParryImprecise(1)) };
             foreach (double none in new[] { 0.0, -5.0 })
             {
-                ReplayResult cut = HapticReplay.Run(lines, null, CoverageGapKit.Frame, none);
+                ReplayResult cut = HapticReplay.Run(lines, Reference.Settings(), CoverageGapKit.Frame, none);
                 CoverageGapKit.NearFrame(0.5, cut.DurationSeconds, "end of a replay without a tail");
                 Assert.False(cut.EndedNeutral, "the replay stopped in the middle of the vibration and must say so");
             }
-            Assert.True(HapticReplay.Run(lines, null, CoverageGapKit.Frame, 0.5).EndedNeutral);
+            Assert.True(HapticReplay.Run(lines, Reference.Settings(), CoverageGapKit.Frame, 0.5).EndedNeutral);
         }
 
         [Fact]
         public void AnEmptyLog_IsAQuietReplay_AndNoLogIsAnError()
         {
-            ReplayResult replay = HapticReplay.Run(new string[0], null, CoverageGapKit.Frame, 1.0);
+            ReplayResult replay = HapticReplay.Run(new string[0], Reference.Settings(), CoverageGapKit.Frame, 1.0);
             Assert.Equal((0, 0), (replay.EventsReplayed, replay.LinesIgnored));
             Assert.True(replay.EndedNeutral);
             Assert.DoesNotContain(replay.Calls, CoverageGapKit.IsActive);
@@ -1311,11 +1313,11 @@ namespace DualSenseHaptics.Core.Tests
             string good = Line(0.5, HapticEvent.ParryPerfect(1));
             foreach (string time in new[] { "1e300", "1e999" })
             {
-                ReplayResult replay = HapticReplay.Run(new[] { good, "{\"t\":" + time + ",\"type\":\"event\",\"name\":\"Death\"}" });
+                ReplayResult replay = HapticReplay.Run(new[] { good, "{\"t\":" + time + ",\"type\":\"event\",\"name\":\"Death\"}" }, Reference.Settings());
                 Assert.InRange(replay.DurationSeconds, 0.5, 7 * 24 * 3600.0);
                 Assert.Contains("ParryPerfect", LifecycleUtil.EffectStarts(replay.Log));
             }
-            Assert.InRange(HapticReplay.Run(new[] { good }, null, CoverageGapKit.Frame, double.NaN).DurationSeconds, 0.5, 60.0);
+            Assert.InRange(HapticReplay.Run(new[] { good }, Reference.Settings(), CoverageGapKit.Frame, double.NaN).DurationSeconds, 0.5, 60.0);
         }
 
         /// <summary>
@@ -1336,7 +1338,7 @@ namespace DualSenseHaptics.Core.Tests
             Assert.Equal(new[] { "ok", "ok" }, CoverageGapKit.Statuses(live, HapticEventKind.Damage));
             CoverageGapKit.Near(0.90, live.PeakLow(0.0, 2.0), CoverageGapKit.Level, "both hits together, live");
 
-            ReplayResult replay = HapticReplay.Run(CoverageGapKit.Lines(live.Log.Records));
+            ReplayResult replay = HapticReplay.Run(CoverageGapKit.Lines(live.Log.Records), Reference.Settings());
             Assert.Equal(new[] { "ok", "ok" }, replay.Log.Where(r => r.Type == HapticLogRecord.TypeEvent && r.Name == "Damage").Select(r => r.Status));
             CoverageGapKit.Near(0.90, replay.Calls.Where(c => c.Kind == OutputCallKind.Rumble).Max(c => c.A), CoverageGapKit.Level, "both hits together, replayed");
         }
@@ -1358,7 +1360,7 @@ namespace DualSenseHaptics.Core.Tests
             Assert.Equal(new[] { "ParryLate" }, LifecycleUtil.EffectStarts(live.Log.Records));
             Assert.Equal(2, live.RumbleBursts().Count);
 
-            ReplayResult replay = HapticReplay.Run(CoverageGapKit.Lines(live.Log.Records));
+            ReplayResult replay = HapticReplay.Run(CoverageGapKit.Lines(live.Log.Records), Reference.Settings());
             Assert.Equal(new[] { "ParryLate" }, LifecycleUtil.EffectStarts(replay.Log));
             Assert.Equal(2, LifecycleUtil.BurstsOf(replay.Calls).Count);
         }

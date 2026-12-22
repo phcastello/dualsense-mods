@@ -113,7 +113,7 @@ namespace DualSenseHaptics.Core
         {
             ParrySettings p = s.ParryImprecise;
             double total = Ms(p.DurationMs, s);
-            double sustain = total * 0.65;
+            double sustain = total * (1.0 - p.FadeFraction);
             return new RumblePattern(
                 new[]
                 {
@@ -156,7 +156,7 @@ namespace DualSenseHaptics.Core
             float k = DamageScale(s, lost, max);
             float intensity = MathUtil.Lerp(d.MinIntensity, d.MaxIntensity, k);
             double total = Ms((int)Math.Round(MathUtil.Lerp((float)d.MinMs, (float)d.MaxMs, k)), s);
-            double hold = total * 0.4;
+            double hold = total * (1.0 - d.FadeFraction);
             float high = intensity * d.HighRatio;
             return new RumblePattern(new[]
             {
@@ -169,7 +169,7 @@ namespace DualSenseHaptics.Core
         {
             TalismanSettings t = s.Talisman;
             double total = Ms(t.DetonationMs, s);
-            double hold = total * 0.5;
+            double hold = total * (1.0 - t.DetonationFadeFraction);
             return new RumblePattern(new[]
             {
                 RumbleSegment.Constant(hold, t.DetonationLow, t.DetonationHigh),
