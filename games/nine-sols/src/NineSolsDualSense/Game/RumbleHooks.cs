@@ -52,7 +52,11 @@ namespace NineSolsDualSense
                 if (!Mod.EngineOwnsRumble)
                 {
                     // Off or suspended: the game drives the motors as always, and the mod remembers it.
-                    if (rumble != null) rumble.NoteGameWrite();
+                    if (rumble != null)
+                    {
+                        rumble.NoteGameWrite();
+                        if (device != null) rumble.PassGameWrite(device, left, right);
+                    }
                     return true;
                 }
 

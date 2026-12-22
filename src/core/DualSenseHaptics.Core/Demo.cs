@@ -19,8 +19,17 @@ namespace DualSenseHaptics.Core
         public bool UsesTriggers;
 
         internal KeyValuePair<double, HapticEvent>[] Timeline = new KeyValuePair<double, HapticEvent>[0];
+        /// <summary>For a step that follows the settings: takes the place of the length and timeline above. The flag asks for full strength (see StartSingle).</summary>
+        internal Func<HapticSettings, bool, DemoPlan>? Plan;
+    }
+
+    /// <summary>What a step does this time.</summary>
+    internal sealed class DemoPlan
+    {
+        public double PlaySeconds;
+        public KeyValuePair<double, HapticEvent>[] Timeline = new KeyValuePair<double, HapticEvent>[0];
         /// <summary>Events that must be repeated every frame (charge progress, talisman preparation).</summary>
-        internal Func<double, HapticEvent?>? Continuous;
+        public Func<double, HapticEvent?>? Continuous;
     }
 
     public enum DemoPhase
@@ -43,9 +52,11 @@ namespace DualSenseHaptics.Core
 
         private int _index = -1;
         private bool _single;
+        private bool _full;
         private double _lead = -1.0;
         private double _phaseStart;
         private int _timelineNext;
+        private DemoPlan _plan = new DemoPlan();
 
         public HapticDemo(HapticEngine engine, IHapticClock clock)
         {
@@ -70,7 +81,7 @@ namespace DualSenseHaptics.Core
             {
                 DemoStep? s = Current;
                 if (s == null || Phase == DemoPhase.Idle) return 0.0;
-                double length = Phase == DemoPhase.Lead ? LeadOf(s) : s.PlaySeconds;
+                double length = Phase == DemoPhase.Lead ? LeadOf(s) : _plan.PlaySeconds;
                 double left = length - (_engine.CurrentTime - _phaseStart);
                 return left > 0.0 ? left : 0.0;
             }
@@ -90,11 +101,11 @@ namespace DualSenseHaptics.Core
 
         /// <summary>
         /// Plays one step after a lead of the caller's choice: someone who has just pressed "test" on
-        /// that very effect does not need its name announced first.
+        /// that very effect does not need its name announced first, and it goes to its full strength.
         /// </summary>
         public bool StartSingle(int index, double leadSeconds)
         {
-            if (!Start(index, true)) return false;
+            if (!Start(index, true, true)) return false;
             _lead = leadSeconds > 0.0 ? leadSeconds : 0.0;
             return true;
         }
@@ -126,7 +137,7 @@ namespace DualSenseHaptics.Core
             return Start(prev, true);
         }
 
-        private bool Start(int index, bool single)
+        private bool Start(int index, bool single, bool full = false)
         {
             if (index < 0 || index >= _steps.Count) return false;
             if (_engine.IsDisposed || _engine.IsSuspended) return false;
@@ -134,6 +145,7 @@ namespace DualSenseHaptics.Core
             _engine.Submit(HapticEvent.DemoBegin());
             if (!_engine.IsDemoActive) return false;
             _single = single;
+            _full = full;
             Enter(index);
             return true;
         }
@@ -141,10 +153,21 @@ namespace DualSenseHaptics.Core
         private void Enter(int index)
         {
             _index = index;
+            _plan = PlanOf(_steps[index]);
             _lead = -1.0;
             Phase = DemoPhase.Lead;
             _phaseStart = _engine.CurrentTime;
             _timelineNext = 0;
+        }
+
+        /// <summary>
+        /// Some steps depend on the settings: a test must show the value the player has just chosen,
+        /// not one that happened to suit the defaults.
+        /// </summary>
+        private DemoPlan PlanOf(DemoStep step)
+        {
+            if (step.Plan != null) return step.Plan(_engine.Settings, _full);
+            return new DemoPlan { PlaySeconds = step.PlaySeconds, Timeline = step.Timeline };
         }
 
         /// <summary>Stops now: silences everything and returns the engine to the real game state.</summary>
@@ -177,18 +200,19 @@ namespace DualSenseHaptics.Core
             }
 
             double t = now - _phaseStart;
-            while (_timelineNext < step.Timeline.Length && step.Timeline[_timelineNext].Key <= t)
+            DemoPlan plan = _plan;
+            while (_timelineNext < plan.Timeline.Length && plan.Timeline[_timelineNext].Key <= t)
             {
-                _engine.Submit(step.Timeline[_timelineNext].Value.AsSimulated());
+                _engine.Submit(plan.Timeline[_timelineNext].Value.AsSimulated());
                 _timelineNext++;
             }
-            if (step.Continuous != null && t < step.PlaySeconds)
+            if (plan.Continuous != null && t < plan.PlaySeconds)
             {
-                HapticEvent? e = step.Continuous(t);
+                HapticEvent? e = plan.Continuous(t);
                 if (e.HasValue) _engine.Submit(e.Value.AsSimulated());
             }
 
-            if (t >= step.PlaySeconds)
+            if (t >= plan.PlaySeconds)
             {
                 if (_single || _index + 1 >= _steps.Count)
                 {
@@ -212,6 +236,72 @@ namespace DualSenseHaptics.Core
         private static KeyValuePair<double, HapticEvent> At(double seconds, HapticEvent e)
         {
             return new KeyValuePair<double, HapticEvent>(seconds, e);
+        }
+
+        private const double LowHealthSeconds = 10.0;
+        private const double ChargeSeconds = 9.0;
+
+        /// <summary>Full health, below the start of the alert, inside the band where it goes on, full again.</summary>
+        private static DemoPlan LowHealthPlan(HapticSettings settings, bool full)
+        {
+            float enter = settings.LowHealth.EnterFraction * 100f;
+            float exit = settings.LowHealth.ExitFraction * 100f;
+            return new DemoPlan
+            {
+                PlaySeconds = LowHealthSeconds,
+                Timeline = new[]
+                {
+                    At(0.0, HapticEvent.Health(100f, 100f)),
+                    At(1.0, HapticEvent.Health(enter * 0.8f, 100f)),
+                    At(6.5, HapticEvent.Health((enter + exit) / 2f, 100f)),
+                    At(8.0, HapticEvent.Health(100f, 100f)),
+                },
+            };
+        }
+
+        /// <summary>
+        /// Left for four seconds, a short rest, then right. In a demonstration it is capped at 60%, so it
+        /// stays light; the test button of the settings goes to the full charge the player is adjusting.
+        /// </summary>
+        private static DemoPlan ChargePlan(HapticSettings settings, bool full)
+        {
+            double top = full ? 1.0 : 0.6;
+            return new DemoPlan
+            {
+                PlaySeconds = ChargeSeconds,
+                Timeline = new[]
+                {
+                    At(4.2, HapticEvent.ChargeEnded()),
+                    At(8.7, HapticEvent.ChargeEnded()),
+                },
+                Continuous = t =>
+                {
+                    if (t < 4.0) return HapticEvent.ChargeProgress(TriggerSide.Left, (float)Math.Min(top, t / 3.0 * top));
+                    if (t >= 4.5 && t < 8.5) return HapticEvent.ChargeProgress(TriggerSide.Right, (float)Math.Min(top, (t - 4.5) / 3.0 * top));
+                    return null;
+                },
+            };
+        }
+
+        /// <summary>The preparation lasts long enough to reach the end of the ramp, whatever its length.</summary>
+        private static DemoPlan TalismanPlan(HapticSettings settings, bool full)
+        {
+            double ready = Math.Max(2.0, settings.Talisman.PrepareRampMs / 1000.0 + 0.4);
+            double again = ready + 1.3, cancelled = ready + 2.8;
+            return new DemoPlan
+            {
+                PlaySeconds = ready + 4.0,
+                Timeline = new[]
+                {
+                    At(ready, HapticEvent.TalismanDetonated()),
+                    At(cancelled, HapticEvent.TalismanCancelled()),
+                },
+                Continuous = t =>
+                {
+                    if (t < ready || (t >= again && t < cancelled)) return HapticEvent.TalismanPrepare(-1f);
+                    return null;
+                },
+            };
         }
 
         private static List<DemoStep> BuildSteps()
@@ -290,14 +380,8 @@ namespace DualSenseHaptics.Core
                 TitleEn = "Low health",
                 NotePt = "Só a barra de luz pulsa em vermelho; depois volta à sua cor.",
                 NoteEn = "Only the lightbar pulses red; then your colour comes back.",
-                PlaySeconds = 10.0,
-                Timeline = new[]
-                {
-                    At(0.0, HapticEvent.Health(60f, 100f)),
-                    At(1.0, HapticEvent.Health(20f, 100f)),
-                    At(6.5, HapticEvent.Health(27f, 100f)),
-                    At(8.0, HapticEvent.Health(60f, 100f)),
-                },
+                PlaySeconds = LowHealthSeconds,
+                Plan = LowHealthPlan,
             });
 
             steps.Add(new DemoStep
@@ -308,20 +392,9 @@ namespace DualSenseHaptics.Core
                 NotePt = "ATENÇÃO: resistência leve em L2 e depois em R2. Aperte devagar para sentir.",
                 NoteEn = "WARNING: light resistance on L2, then on R2. Squeeze slowly to feel it.",
                 LeadSeconds = 4.0,
-                PlaySeconds = 9.0,
+                PlaySeconds = ChargeSeconds,
                 UsesTriggers = true,
-                Timeline = new[]
-                {
-                    At(4.2, HapticEvent.ChargeEnded()),
-                    At(8.7, HapticEvent.ChargeEnded()),
-                },
-                Continuous = t =>
-                {
-                    // Left for four seconds, a short rest, then right. Capped at 60% so it stays light.
-                    if (t < 4.0) return HapticEvent.ChargeProgress(TriggerSide.Left, (float)Math.Min(0.6, t / 3.0 * 0.6));
-                    if (t >= 4.5 && t < 8.5) return HapticEvent.ChargeProgress(TriggerSide.Right, (float)Math.Min(0.6, (t - 4.5) / 3.0 * 0.6));
-                    return null;
-                },
+                Plan = ChargePlan,
             });
 
             steps.Add(new DemoStep
@@ -332,17 +405,7 @@ namespace DualSenseHaptics.Core
                 NotePt = "Vibração crescente e impacto; depois uma preparação interrompida, sem impacto.",
                 NoteEn = "Rising vibration and an impact; then an interrupted preparation, no impact.",
                 PlaySeconds = 6.0,
-                Timeline = new[]
-                {
-                    At(2.0, HapticEvent.TalismanDetonated()),
-                    At(4.8, HapticEvent.TalismanCancelled()),
-                },
-                Continuous = t =>
-                {
-                    if (t < 2.0) return HapticEvent.TalismanPrepare(-1f);
-                    if (t >= 3.3 && t < 4.8) return HapticEvent.TalismanPrepare(-1f);
-                    return null;
-                },
+                Plan = TalismanPlan,
             });
 
             steps.Add(new DemoStep

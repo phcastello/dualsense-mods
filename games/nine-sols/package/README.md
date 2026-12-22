@@ -38,9 +38,11 @@ To update, import the newer ZIP the same way; your settings are kept.
 ## Use
 
 - Keep Steam Input enabled for the game and connect the controller as you always do.
-- **F7** opens a small demonstration panel: each effect is named and counts down before you feel it. **F10**/**F6** play the next/previous effect, **F9** repeats the current one, **F11** plays them all in sequence, **F4** stops at once. Closing the panel (**F7**) also stops everything. The panel is keyboard-only on purpose (a mouse click would also reach the game). Everything in it is simulated; your save is not touched.
+- **F7** opens the settings window. Each effect has its own page: turn it on or off, set its strength and length with the mouse, and press **Test** (or **F9**) to feel it at once. The first page has the overall strength, with shortcuts from soft to strong. **Show fine adjustments** adds the details, such as each motor on its own. Every page can go back to its default.
+- Changes apply at once and are saved. **F10**/**F6** test the next/previous effect, **F11** tests them all in sequence, **F4** stops, **F7** or **Esc** closes (which also stops everything). Tests are simulated; your save is not touched.
+- While the window is open the game gets no input, so a click never becomes an attack. The game is not paused by it: open it from the pause menu or the title screen.
 - **Charged attack on a trigger:** the game ships with the attack on a face button, and this mod never rebinds anything. To feel the resistance, bind the attack to L2 or R2 in the game's own controls menu. If you moved it inside Steam Input instead, set `TriggerSide` to `L2` or `R2` in the config.
-- Settings live in `BepInEx/config/phcastello.NineSolsDualSense.cfg`. You can edit the file while the game runs; it is read again within a couple of seconds. Updates keep it.
+- The window writes to `BepInEx/config/phcastello.NineSolsDualSense.cfg`, which has a few more options and can also be edited by hand while the game runs. Updates keep it. To share your tuning, send that file to a friend.
 
 ## Undo
 
@@ -51,7 +53,7 @@ To update, import the newer ZIP the same way; your settings are kept.
 
 ## If something is off
 
-- The panel (F7) shows which controller the game sees, whether Steam Input answered, and whether the triggers are available.
+- The settings window (F7) shows which controller the game sees, whether Steam Input answered, and whether the triggers are available.
 - `BepInEx/LogOutput.log` has one line when the mod loads, listing the hooks that were found.
 - `BepInEx/NineSolsDualSense/haptics-*.jsonl` is a local event log (events, relative times, chosen effect, output, errors). The only input it records is the moment parry is pressed (needed for the "late" signal); no other key or button, no screen or audio, no device identifiers. Turn it off with `[12. Log] Enabled = false`.
 
@@ -101,9 +103,11 @@ Para atualizar, importe o ZIP mais novo do mesmo jeito; os seus ajustes são man
 ## Usar
 
 - Mantenha o Steam Input ativado para o jogo e conecte o controle como sempre.
-- **F7** abre um pequeno painel de demonstração: cada efeito aparece com o nome e uma contagem antes de ser sentido. **F10**/**F6** tocam o próximo/anterior, **F9** repete o atual, **F11** toca todos em sequência, **F4** para na hora. Fechar o painel (**F7**) também para tudo. O painel é só por teclado de propósito (um clique do mouse também chegaria ao jogo). Tudo ali é simulado; o seu save não é tocado.
+- **F7** abre a tela de ajustes. Cada efeito tem a sua página: ligue ou desligue, ajuste força e duração com o mouse e aperte **Testar** (ou **F9**) para sentir na hora. A primeira página tem a força geral, com atalhos de suave a forte. **Mostrar ajustes finos** traz os detalhes, como cada motor separado. Toda página pode voltar ao padrão.
+- Os ajustes valem na hora e ficam salvos. **F10**/**F6** testam o próximo/anterior, **F11** testa todos em sequência, **F4** para, **F7** ou **Esc** fecha (e também para tudo). Os testes são simulados; o seu save não é tocado.
+- Com a tela aberta o jogo não recebe comandos, então um clique nunca vira ataque. Ela não pausa o jogo: abra pelo menu de pausa ou pela tela inicial.
 - **Ataque carregado no gatilho:** o jogo vem com o ataque num botão comum, e este mod nunca remapeia nada. Para sentir a resistência, coloque o ataque em L2 ou R2 no menu de controles do próprio jogo. Se você trocou pelo Steam Input, defina `TriggerSide` como `L2` ou `R2` na configuração.
-- Os ajustes ficam em `BepInEx/config/phcastello.NineSolsDualSense.cfg`. Dá para editar com o jogo aberto; o arquivo é relido em um ou dois segundos. Atualizações preservam o arquivo.
+- A tela grava em `BepInEx/config/phcastello.NineSolsDualSense.cfg`, que tem algumas opções a mais e também pode ser editado à mão com o jogo aberto. Atualizações preservam o arquivo. Para passar a sua regulagem a um amigo, mande esse arquivo.
 
 ## Desfazer
 
@@ -114,7 +118,7 @@ Para atualizar, importe o ZIP mais novo do mesmo jeito; os seus ajustes são man
 
 ## Se algo estiver estranho
 
-- O painel (F7) mostra qual controle o jogo enxerga, se o Steam Input respondeu e se os gatilhos estão disponíveis.
+- A tela de ajustes (F7) mostra qual controle o jogo enxerga, se o Steam Input respondeu e se os gatilhos estão disponíveis.
 - `BepInEx/LogOutput.log` tem uma linha quando o mod carrega, com os ganchos encontrados.
 - `BepInEx/NineSolsDualSense/haptics-*.jsonl` é um registro local (eventos, tempos relativos, efeito escolhido, saída, erros). O único comando registrado é o instante em que o parry é apertado (necessário para o sinal de "atrasado"); nenhuma outra tecla ou botão, nem tela, áudio ou identificadores do aparelho. Desligue com `[12. Log] Enabled = false`.
 

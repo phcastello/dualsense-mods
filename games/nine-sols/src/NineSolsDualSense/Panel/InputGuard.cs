@@ -19,8 +19,8 @@ namespace NineSolsDualSense
         private const float DevicePollSeconds = 0.5f;
         private const float ReleaseTimeout = 1f;
 
-        /// <summary>The game must leave the mouse pointer visible.</summary>
-        public static bool ShowPointer { get; private set; }
+        /// <summary>The game's input is being held, and its mouse pointer must stay visible.</summary>
+        public static bool Holding { get; private set; }
 
         private bool _engaged;
         private bool _pointerWasVisible;
@@ -63,7 +63,7 @@ namespace NineSolsDualSense
             _engaged = true;
             _pointerWasVisible = Cursor.visible;
             _pointerLock = Cursor.lockState;
-            ShowPointer = true;
+            Holding = true;
             _nextDevicePoll = 0f;
         }
 
@@ -118,7 +118,7 @@ namespace NineSolsDualSense
             if (!_engaged) return;
             _engaged = false;
             _releaseSince = -1f;
-            ShowPointer = false;
+            Holding = false;
             try
             {
                 RestoreMenuMouse();
@@ -139,7 +139,7 @@ namespace NineSolsDualSense
     {
         private static void Prefix(ref bool visible)
         {
-            if (InputGuard.ShowPointer) visible = true;
+            if (InputGuard.Holding) visible = true;
         }
     }
 }

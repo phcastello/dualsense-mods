@@ -35,7 +35,10 @@ namespace NineSolsDualSense
         private readonly List<Action<HapticSettings>> _appliers = new List<Action<HapticSettings>>();
         private DateTime _stamp = DateTime.MinValue;
         private float _nextPoll;
-        private bool _unsaved;
+        /// <summary>Changed in the settings window and not in the file yet.</summary>
+        private readonly Dictionary<ConfigEntryBase, object> _pending = new Dictionary<ConfigEntryBase, object>();
+        /// <summary>The last attempt to write the file failed; it is tried again.</summary>
+        public bool SaveFailed { get; private set; }
         private float _saveAt;
 
         /// <summary>Something changed and the engine has not picked it up yet.</summary>
@@ -143,7 +146,7 @@ namespace NineSolsDualSense
             F("6. Damage", "MaxIntensity", d.Damage.MaxIntensity, 0f, 1f, "Intensity of the largest hit.", (s, v) => s.Damage.MaxIntensity = v);
             I("6. Damage", "MinMs", d.Damage.MinMs, 20, 5000, "Length of the smallest hit.", (s, v) => s.Damage.MinMs = v);
             I("6. Damage", "MaxMs", d.Damage.MaxMs, 20, 5000, "Length of the largest hit.", (s, v) => s.Damage.MaxMs = v);
-            F("6. Damage", "FullScalePercent", d.Damage.FullScaleFraction * 100f, 1f, 100f,
+            F("6. Damage", "FullScalePercent", Percent(d.Damage.FullScaleFraction), 1f, 100f,
                 "Share of maximum health, lost in one hit, that gives the strongest impact.", (s, v) => s.Damage.FullScaleFraction = v / 100f);
             F("6. Damage", "HighRatio", d.Damage.HighRatio, 0f, 1f, "Light motor relative to the heavy one.", (s, v) => s.Damage.HighRatio = v);
             I("6. Damage", "CombineWindowMs", d.Damage.CombineWindowMs, 0, 1000,
@@ -158,9 +161,9 @@ namespace NineSolsDualSense
             // ---- Low health
             B("7. LowHealth", "Enabled", d.LowHealth.Enabled,
                 "Lightbar pulses like a heartbeat at low health. The colour chosen in Steam comes back afterwards.", (s, v) => s.LowHealth.Enabled = v);
-            F("7. LowHealth", "EnterPercent", d.LowHealth.EnterFraction * 100f, 1f, 95f,
+            F("7. LowHealth", "EnterPercent", Percent(d.LowHealth.EnterFraction), 1f, 95f,
                 "The alert starts at or below this share of maximum health.", (s, v) => s.LowHealth.EnterFraction = v / 100f);
-            F("7. LowHealth", "ExitPercent", d.LowHealth.ExitFraction * 100f, 1f, 100f,
+            F("7. LowHealth", "ExitPercent", Percent(d.LowHealth.ExitFraction), 1f, 100f,
                 "The alert stops above this share. Keep it above EnterPercent.", (s, v) => s.LowHealth.ExitFraction = v / 100f);
             F("7. LowHealth", "BeatsPerMinute", d.LowHealth.BeatsPerMinute, 30f, 180f, "Heartbeat rate.", (s, v) => s.LowHealth.BeatsPerMinute = v);
             I("7. LowHealth", "Red", d.LowHealth.Red, 0, 255, "Alert colour.", (s, v) => s.LowHealth.Red = v);
@@ -246,7 +249,8 @@ namespace NineSolsDualSense
         /// <summary>Call every frame: reads the file again a moment after it was edited.</summary>
         public void PollFile(float unscaledTime)
         {
-            if (_unsaved || unscaledTime < _nextPoll) return;
+            // With changes of the window still to be written, SaveChanges is what reads an outside edit.
+            if (_pending.Count > 0 || unscaledTime < _nextPoll) return;
             _nextPoll = unscaledTime + 1f;
             try
             {
@@ -308,26 +312,57 @@ namespace NineSolsDualSense
             {
                 _file.SaveOnConfigSet = save;
             }
-            _unsaved = true;
+            _pending[entry] = value;
             _saveAt = Time.unscaledTime + 0.5f;
         }
 
         /// <summary>Writes the changes of the settings window: when they settled, or now.</summary>
         public void SaveChanges(bool now)
         {
-            if (!_unsaved || (!now && Time.unscaledTime < _saveAt)) return;
+            if (_pending.Count == 0 || (!now && Time.unscaledTime < _saveAt)) return;
             try
             {
+                KeepOutsideEdit();
                 _file.Save();
-                _unsaved = false;
+                _pending.Clear();
+                SaveFailed = false;
                 RememberStamp();
             }
             catch (Exception ex)
             {
                 // In use by another program, or read-only. The values stay in force; tried again later.
                 _saveAt = Time.unscaledTime + 5f;
-                Mod.Report("config:save", ex);
+                // Only the first failure of a streak is reported; the window says it for as long as it lasts.
+                if (!SaveFailed) Mod.Report("config:save", ex);
+                SaveFailed = true;
             }
+        }
+
+        /// <summary>
+        /// Saving writes every entry. If the file was edited by hand in the meantime, that edit is read
+        /// first, and only what was changed in the window goes over it.
+        /// </summary>
+        private void KeepOutsideEdit()
+        {
+            string path = _file.ConfigFilePath;
+            if (!File.Exists(path) || File.GetLastWriteTimeUtc(path) == _stamp) return;
+            bool save = _file.SaveOnConfigSet;
+            _file.SaveOnConfigSet = false;
+            try
+            {
+                _file.Reload();
+            }
+            finally
+            {
+                foreach (KeyValuePair<ConfigEntryBase, object> change in _pending) change.Key.BoxedValue = change.Value;
+                _file.SaveOnConfigSet = save;
+                Dirty = true;
+            }
+        }
+
+        private static float Percent(float fraction)
+        {
+            return (float)Math.Round(fraction * 100.0, 2);
         }
 
         public void Detach()

@@ -11,4 +11,4 @@ First version.
 - Talisman explosion: rising vibration while preparing, impact on the detonation.
 - Charged attack: progressive trigger resistance, only when the attack is bound to L2 or R2.
 - Death: short fading vibration. Revival clears everything.
-- Demonstration panel (F7) and local event log.
+- Settings window (F7): strength and length of every effect, with a test button. Local event log.

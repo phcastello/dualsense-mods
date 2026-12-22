@@ -21,12 +21,16 @@ namespace NineSolsDualSense
         public readonly string En;
         /// <summary>Shown only with "fine adjustments" open.</summary>
         public bool Fine;
+        /// <summary>It still counts with the switch of its page off, so it stays usable.</summary>
+        public bool Always;
 
         // Slider only. Range and step are in the entry's own unit; what is shown is value * Scale + Unit.
         public float Min, Max, Step = 1f, Scale = 1f;
         public string Unit = "";
         /// <summary>This entry must stay at or above / at or below the other one, which is pushed along.</summary>
         public SettingRow? NotBelow, NotAbove;
+        /// <summary>Grain only: its depth, without which this setting does nothing.</summary>
+        public SettingRow? Depth;
 
         // Choice only: the names in the order of the enum's values.
         public string[] NamesPt = new string[0], NamesEn = new string[0];
@@ -39,7 +43,15 @@ namespace NineSolsDualSense
             En = en;
         }
 
-        public bool IsDefault { get { return Equals(Entry.BoxedValue, Entry.DefaultValue); } }
+        public bool IsDefault
+        {
+            get
+            {
+                // The file holds fewer digits than a float: a value read back may differ in the last one.
+                if (Entry.SettingType == typeof(float)) return Mathf.Abs(Number - Convert.ToSingle(Entry.DefaultValue)) < 0.0005f;
+                return Equals(Entry.BoxedValue, Entry.DefaultValue);
+            }
+        }
 
         public float Number { get { return Convert.ToSingle(Entry.BoxedValue); } }
 
@@ -92,6 +104,7 @@ namespace NineSolsDualSense
             {
                 NamesPt = new[] { "Automático", "Português", "English" },
                 NamesEn = new[] { "Automatic", "Português", "English" },
+                Always = true,
             });
 
             const string Parry = "4. Parry";
@@ -102,8 +115,7 @@ namespace NineSolsDualSense
             perfect.Rows.Add(Time(config.Entry(Parry, "PerfectDurationMs"), "Duração", "Length", 20f, 500f, 10f));
             perfect.Rows.Add(Heavy(config.Entry(Parry, "PerfectLow")));
             perfect.Rows.Add(Light(config.Entry(Parry, "PerfectHigh")));
-            perfect.Rows.Add(Grain(config.Entry(Parry, "PerfectTextureHz"), true));
-            perfect.Rows.Add(GrainDepth(config.Entry(Parry, "PerfectTextureDepth")));
+            AddGrain(perfect, Grain(config.Entry(Parry, "PerfectTextureHz"), true), GrainDepth(config.Entry(Parry, "PerfectTextureDepth")));
             perfect.Rows.Add(FineToggle(config.Entry(Parry, "CounterAsPerfect"), "Contra-ataque também conta", "A counter counts too"));
 
             SettingPage imprecise = Add(pages, "Parry impreciso", "Imprecise parry", "parry-imprecise",
@@ -155,7 +167,7 @@ namespace NineSolsDualSense
                 "The lightbar pulses like a heartbeat. Then the colour chosen in Steam comes back.");
             low.Switch = On(config.Entry(Low, "Enabled"));
             SettingRow enter = Plain(config.Entry(Low, "EnterPercent"), "Começa com a vida em", "Starts with health at", 5f, 90f, 1f, "%");
-            SettingRow exit = Plain(config.Entry(Low, "ExitPercent"), "Termina com a vida acima de", "Ends with health above", 5f, 100f, 1f, "%");
+            SettingRow exit = Plain(config.Entry(Low, "ExitPercent"), "Termina com a vida acima de", "Ends with health above", 5f, 99f, 1f, "%");
             Pair(enter, exit);
             low.Rows.Add(enter);
             low.Rows.Add(exit);
@@ -208,9 +220,23 @@ namespace NineSolsDualSense
                 "The original vibration, for everything the mod has no effect for.");
             game.Switch = Toggle(config.Entry("2. Rumble", "KeepGameRumble"), "Manter", "Keep");
             game.Rows.Add(Percent(config.Entry("2. Rumble", "GameRumbleIntensity"), "Força", "Strength", 0f, 1f));
-            game.Rows.Add(Toggle(config.Entry("2. Rumble", "RespectGameVibrationOption"), "Obedecer à opção de vibração do jogo", "Follow the game's vibration option"));
-            game.Rows.Add(Toggle(config.Entry("2. Rumble", "OnlyWhenUsingController"), "Vibrar só ao jogar com o controle", "Vibrate only while playing on the controller"));
+            // These two are about the mod's effects as well.
+            game.Rows.Add(Usable(Toggle(config.Entry("2. Rumble", "RespectGameVibrationOption"), "Obedecer à opção de vibração do jogo", "Follow the game's vibration option")));
+            game.Rows.Add(Usable(Toggle(config.Entry("2. Rumble", "OnlyWhenUsingController"), "Vibrar só ao jogar com o controle", "Vibrate only while playing on the controller")));
             return pages;
+        }
+
+        private static void AddGrain(SettingPage page, SettingRow grain, SettingRow depth)
+        {
+            grain.Depth = depth;
+            page.Rows.Add(grain);
+            page.Rows.Add(depth);
+        }
+
+        private static SettingRow Usable(SettingRow row)
+        {
+            row.Always = true;
+            return row;
         }
 
         private static SettingPage Add(List<SettingPage> pages, string pt, string en, string? demo, string notePt, string noteEn)

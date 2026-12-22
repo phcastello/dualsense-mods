@@ -79,6 +79,8 @@ namespace DualSenseHaptics.Core
             public bool NeedsGap;
             /// <summary>How long that silence is (seconds).</summary>
             public double Silence;
+            /// <summary>When it first reached the motors. NaN while it has only been hidden under a stronger one.</summary>
+            public double FeltAt = double.NaN;
         }
 
         /// <summary>A log that throws is switched off; it never stops an effect or reaches the game.</summary>
@@ -157,6 +159,8 @@ namespace DualSenseHaptics.Core
         /// <summary>The effect whose values were last sent to the motors (null when they were told to stop).</summary>
         private Instance? _emitted;
         private double _lastOwnedEnd = double.NegativeInfinity;
+        /// <summary>An effect the player set to strength 0 "plays" until this time: it only keeps the game's vibration away.</summary>
+        private double _mutedUntil = double.NegativeInfinity;
 
         private const int DupMemory = 8;
         private readonly double[] _dupTime = new double[GroupCount * DupMemory];
@@ -554,7 +558,7 @@ namespace DualSenseHaptics.Core
             if (!_settings.ParryLate.Enabled) return "disabled";
             if (IsDuplicate(now, GroupLate, contactId)) return "duplicate";
             // The double pulse replaces the ordinary impact of the same hit instead of adding to it.
-            if (_damage != null)
+            if (_damage != null && !IsSilent(EffectKind.ParryLate))
             {
                 bool sameHit = double.IsNaN(impactTime) || (contactId != 0 && contactId == _damage.ContactId) || Math.Abs(_damage.Created - impactTime) <= 0.05;
                 if (sameHit) EndInstance(now, ref _damage, "replaced by ParryLate");
@@ -594,6 +598,13 @@ namespace DualSenseHaptics.Core
                 _damage.Max = max;
                 _damage.Pattern = EffectPatterns.Damage(_settings, _damage.Lost, max);
                 LogEffect(now, EffectKind.Damage, "combined", _damage.Lost);
+                if (e.ContactId != 0 && _damage.ContactId == 0)
+                {
+                    // A real hit joined a tick of poison: from here on it is a hit, with all that goes with it.
+                    _damage.ContactId = e.ContactId;
+                    if (!IsSilent(EffectKind.Damage)) MakeRoomForHit(now, e.ContactId);
+                    ReplaceRecentNative(now, EffectKind.Damage);
+                }
                 return null;
             }
 
@@ -603,7 +614,7 @@ namespace DualSenseHaptics.Core
                 // A tick of poison must not cut the impact of a real hit short.
                 return "weaker than the impact still playing";
             }
-            if (e.ContactId != 0 && _settings.Damage.Strength > 0f) MakeRoomForHit(now, e.ContactId);
+            if (e.ContactId != 0 && !IsSilent(EffectKind.Damage)) MakeRoomForHit(now, e.ContactId);
             Instance inst = StartOwned(now, ref _damage, EffectKind.Damage, PriorityDamage, pattern, e.ContactId, false);
             inst.Lost = e.A;
             inst.Max = max;
@@ -623,7 +634,14 @@ namespace DualSenseHaptics.Core
             }
             if (_talisman != null && _talisman.Ticked && _talisman.Kind == EffectKind.TalismanDetonation && _talisman.Pattern != null)
             {
-                _talisman.Pattern = _talisman.Pattern.Cut(Math.Max(Felt, now - _talisman.Start));
+                double from = _talisman.FeltAt;
+                if (double.IsNaN(from))
+                {
+                    // Hidden under a parry so far: its moment begins when that parry is over.
+                    from = now;
+                    if (_parry != null && _parry.Pattern != null) from = Math.Max(from, _parry.Start + _parry.Pattern.TotalSeconds);
+                }
+                _talisman.Pattern = _talisman.Pattern.Cut(Math.Max(from + Felt, now) - _talisman.Start);
             }
         }
 
@@ -764,6 +782,7 @@ namespace DualSenseHaptics.Core
             // The preparation ramp has no accent of its own: a short vibration of the game (a talisman
             // sticking, a charge level reached) is felt over it. Every other mod effect replaces the game one.
             if (owned != null && !Shares(owned)) refused = "replaced by " + owned.Kind;
+            else if (now < _mutedUntil) refused = "replaced by an effect set to strength 0";
             else if (now - LastOwnedEnd(now) < _settings.Native.SuppressAfterMs / 1000.0) refused = "suppressed after a mod effect";
             if (refused != null)
             {
@@ -791,6 +810,7 @@ namespace DualSenseHaptics.Core
         private double LastOwnedEnd(double now)
         {
             double last = _lastOwnedEnd;
+            if (_mutedUntil <= now && _mutedUntil > last) last = _mutedUntil;
             LaterEnd(ref last, _death, now);
             LaterEnd(ref last, _parry, now);
             LaterEnd(ref last, _talisman, now);
@@ -809,6 +829,19 @@ namespace DualSenseHaptics.Core
 
         private Instance StartOwned(double now, ref Instance? slot, EffectKind kind, int priority, RumblePattern pattern, long contactId, bool separate)
         {
+            if (IsSilent(kind))
+            {
+                // It takes no slot, so it cuts and hides no other effect of the mod. The game's own
+                // vibration for the same event still does not come back.
+                Instance silent = new Instance { Kind = kind, Start = now, Created = now, ContactId = contactId, Pattern = pattern, Owned = true };
+                LogEffect(now, kind, "silent (strength 0)", 0f);
+                if (!Shares(silent))
+                {
+                    _mutedUntil = Math.Max(_mutedUntil, now + pattern.TotalSeconds);
+                    ReplaceRecentNative(now, kind);
+                }
+                return silent;
+            }
             double start = now;
             bool needsGap = false;
             double silence = 0.0;
@@ -878,8 +911,9 @@ namespace DualSenseHaptics.Core
         {
             const double Felt = 0.08;
             string reason = "cut short by " + by;
-            if (_damage != null && now - _damage.Start >= Felt) EndInstance(now, ref _damage, reason);
-            if (_talisman != null && !_talisman.Sustained && now - _talisman.Start >= Felt) EndInstance(now, ref _talisman, reason);
+            // NaN (never felt) compares as false: such an effect is kept.
+            if (_damage != null && now - _damage.FeltAt >= Felt) EndInstance(now, ref _damage, reason);
+            if (_talisman != null && !_talisman.Sustained && now - _talisman.FeltAt >= Felt) EndInstance(now, ref _talisman, reason);
         }
 
         /// <summary>The game's vibration for the same event arrives just before ours: ours replaces it.</summary>
@@ -922,6 +956,7 @@ namespace DualSenseHaptics.Core
             if (includeNative) EndInstance(now, ref _native, reason);
             if (includeDeath) EndInstance(now, ref _death, reason);
             _lastOwnedEnd = double.NegativeInfinity;
+            _mutedUntil = double.NegativeInfinity;
         }
 
         private void ExpireSlot(double now, ref Instance? slot)
@@ -966,7 +1001,7 @@ namespace DualSenseHaptics.Core
         {
             if (inst == null || inst.Ticked) return;
             if (inst.Sustained || inst.Pattern == null) return;
-            bool tooOld = now - inst.Created > LateStartLimit;             // too old to mean anything
+            bool tooOld = now - Math.Max(inst.Created, inst.Start) > LateStartLimit; // too old to mean anything
             bool needsGap = inst.NeedsGap;
             inst.NeedsGap = false;                                         // this tick sends the silence
             if (now < inst.Start) return;                                  // no chance to play it yet
@@ -1009,6 +1044,12 @@ namespace DualSenseHaptics.Core
             Instance? top = PickTopOwned(now);
             Consider(ref top, _native, now);
             return top;
+        }
+
+        /// <summary>The player turned this effect down to nothing.</summary>
+        private bool IsSilent(EffectKind kind)
+        {
+            return !(StrengthOf(kind) > 0f);
         }
 
         /// <summary>The player's own multiplier for one effect. Read live: a change is felt at once.</summary>
@@ -1112,6 +1153,7 @@ namespace DualSenseHaptics.Core
                 float low = 0f, high = 0f;
                 Instance? top = PickTop(now);
                 if (top != null) Evaluate(top, now, out low, out high);
+                if (top != null && double.IsNaN(top.FeltAt) && (low > 0f || high > 0f)) top.FeltAt = now;
                 if (top != null && Shares(top) && _native != null && IsAudible(_native, now))
                 {
                     // Not added together: per motor, whichever of the two is stronger at this instant.

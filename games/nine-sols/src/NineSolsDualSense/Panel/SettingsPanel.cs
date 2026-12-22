@@ -117,6 +117,8 @@ namespace NineSolsDualSense
         {
             DemoStep? step = _demo.Current;
             if (!_demo.IsRunning || step == null) return;
+            // A slider being dragged would go on in the page that takes its place, on another setting.
+            if (GUIUtility.hotControl != 0 && UnityInput.Current.GetMouseButton(0)) return;
             for (int i = 0; i < _pages.Count; i++)
             {
                 if (_pages[i].DemoId == step.Id) _page = i;
@@ -127,6 +129,7 @@ namespace NineSolsDualSense
         {
             if (page == _page) return;
             Stop();
+            GUIUtility.hotControl = 0;      // lets go of a slider still held
             _page = page;
             _message = "";
         }
@@ -290,6 +293,8 @@ namespace NineSolsDualSense
         private void Change(SettingRow row, object value)
         {
             _config.Change(row.Entry, value);
+            // Cuts without any depth would change nothing that can be felt.
+            if (row.Depth != null && row.Number > 0f && row.Depth.Number <= 0f) _config.Change(row.Depth.Entry, 0.8f);
             // A pair (lightest and heaviest hit, start and end of the alert) never crosses: the other one follows.
             if (row.NotAbove != null && row.NotAbove.Number < row.Number) _config.Change(row.NotAbove.Entry, value);
             if (row.NotBelow != null && row.NotBelow.Number > row.Number) _config.Change(row.NotBelow.Entry, value);
@@ -360,10 +365,10 @@ namespace NineSolsDualSense
             GUI.Label(new Rect(PageX, 100f, PageWidth, 42f), T(page.NotePt, page.NoteEn), _note);
 
             float y = 148f;
-            GUI.enabled = on;
             for (int i = 0; i < page.Rows.Count; i++)
             {
                 if (page.Rows[i].Fine && !_fine) continue;
+                GUI.enabled = on || page.Rows[i].Always;
                 DrawRow(page.Rows[i], y);
                 y += RowHeight;
             }
@@ -503,12 +508,15 @@ namespace NineSolsDualSense
             GUI.DrawTexture(new Rect(NavX, 636f, Width - 2f * NavX, 1f), _line!);
             if (GUI.Button(new Rect(PageX, 646f, 260f, 32f), T("Testar todos em sequência", "Test all in sequence") + " (" + Key(_config.KeyPlayAll) + ")", _button)) Request(_demo.StartAll);
             bool live = GameState.InLevel && !GameState.Paused;
+            bool unsaved = _config.SaveFailed;
             GUI.Label(
                 new Rect(PageX + 274f, 642f, PageWidth - 274f, 40f),
-                live
+                unsaved
+                    ? T("Não consegui salvar: o arquivo de configuração está em uso ou protegido. Os ajustes valem até fechar o jogo.", "Could not save: the config file is in use or read-only. Changes last until the game closes.")
+                    : live
                     ? T("O jogo não está pausado, e o personagem fica parado enquanto esta tela está aberta.", "The game is not paused, and the character stands still while this window is open.")
                     : T("Os ajustes valem na hora e ficam salvos. Os testes são simulados: nada muda na sua partida.", "Changes apply at once and are saved. Tests are simulated: nothing changes in your game."),
-                live ? _warnSmall : _tiny);
+                live || unsaved ? _warnSmall : _tiny);
         }
 
         private void DrawStatus()

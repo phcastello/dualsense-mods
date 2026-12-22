@@ -2,6 +2,7 @@ using System;
 using System.Reflection;
 using DualSenseHaptics.Core;
 using InControl;
+using UnityEngine;
 
 namespace NineSolsDualSense
 {
@@ -136,6 +137,21 @@ namespace NineSolsDualSense
         public void NoteGameWrite()
         {
             _gameWroteLast = true;
+        }
+
+        /// <summary>
+        /// While the settings window is open InControl does not advance, so the native device would keep
+        /// what the game asks for (above all its stop) queued until the window closes. It is sent now.
+        /// </summary>
+        public void PassGameWrite(InputDevice device, float low, float high)
+        {
+            if (!InputGuard.Holding) return;
+            // Without the focus the original game stays silent too; only its stop is worth sending.
+            if ((low > 0f || high > 0f) && !Application.isFocused) return;
+            NativeInputDevice? native = device as NativeInputDevice;
+            if (native == null) return;
+            Action<uint, byte, byte>? send = ResolveNative();
+            if (send != null) send(native.Handle, ToByte(low), ToByte(high));
         }
 
         public OutputStatus Write(float low, float high)
