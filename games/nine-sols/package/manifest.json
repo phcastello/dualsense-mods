@@ -1,0 +1,9 @@
+{
+  "name": "NineSolsDualSense",
+  "version_number": "0.1.0",
+  "website_url": "",
+  "description": "DualSense haptics for Nine Sols: distinct feedback for perfect, imprecise and late parries, damage impact, low-health lightbar, talisman, charged attack. Bluetooth, keeps Steam Input.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2305"
+  ]
+}

@@ -1,0 +1,140 @@
+# Disparo somente manual (Actions > build > Run workflow). Nada roda em push ou pull request.
+#
+# Permissoes: leitura por padrao. O unico job com escrita e o que cria um RASCUNHO de
+# release, e ele so roda quando "draft_release" e marcado no disparo.
+#
+# Arquivos do jogo: este repositorio nao tem nenhum e o workflow nao envia nenhum.
+# O nucleo e os testes compilam sozinhos. Para compilar o adaptador do Nine Sols o job
+# baixa, so para a maquina do CI, as referencias publicas "stripped" (assinaturas sem
+# corpo de metodo) do repositorio da comunidade nine-sols-modding/libs-stripped, num
+# commit fixo. Elas sao de uma versao do jogo mais antiga que a validada localmente:
+# o ZIP do CI serve para conferencia; o ZIP validado no jogo e o gerado na maquina de
+# quem publica (veja docs/publicacao.md).
+name: build
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "O que compilar"
+        type: choice
+        default: core
+        options:
+          - core
+          - nine-sols
+      draft_release:
+        description: "Criar RASCUNHO de release com o pacote (exige target = nine-sols)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  LIBS_STRIPPED_COMMIT: 584e1341f509569424264d775879a6b58848b649
+  LIBS_STRIPPED_FOLDER: 202501171712.e026815e.0
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Nucleo, testes e ferramenta de replay (sem arquivos de jogo)
+        shell: pwsh
+        run: ./build/build.ps1 -CoreOnly
+
+      - name: Referencias publicas do Nine Sols (somente no CI)
+        if: inputs.target == 'nine-sols'
+        uses: actions/checkout@v4
+        with:
+          repository: nine-sols-modding/libs-stripped
+          ref: ${{ env.LIBS_STRIPPED_COMMIT }}
+          path: _gamelibs
+          persist-credentials: false
+          sparse-checkout: ${{ env.LIBS_STRIPPED_FOLDER }}
+
+      - name: Adaptador e pacote do Nine Sols
+        if: inputs.target == 'nine-sols'
+        shell: pwsh
+        run: ./build/build.ps1 -Game NineSols -SkipTests -GameLibs "$env:GITHUB_WORKSPACE/_gamelibs/$env:LIBS_STRIPPED_FOLDER"
+
+      - name: Conferir que o pacote nao leva nada alem da lista
+        if: inputs.target == 'nine-sols'
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $allowed = 'CHANGELOG.md','DualSenseHaptics.Core.dll','icon.png','manifest.json','NineSolsDualSense.dll','README.md'
+          $zip = Get-ChildItem dist -Filter '*-NineSolsDualSense-*.zip' | Select-Object -First 1
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($zip.FullName)
+          try {
+            $names = $archive.Entries | ForEach-Object FullName
+            $extra = $names | Where-Object { $allowed -notcontains $_ }
+            if ($extra) { throw "Arquivos inesperados no ZIP: $($extra -join ', ')" }
+            if ($names.Count -ne $allowed.Count) { throw "ZIP incompleto: $($names -join ', ')" }
+          } finally { $archive.Dispose() }
+          Get-Content dist/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        if: inputs.target == 'nine-sols'
+        with:
+          name: nine-sols-package
+          path: |
+            dist/*.zip
+            dist/*-notas.md
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  draft-release:
+    # So existe quando pedido no disparo manual; e o unico lugar com permissao de escrita.
+    if: inputs.draft_release && inputs.target == 'nine-sols'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nine-sols-package
+          path: dist
+
+      - name: Criar rascunho (nao publica nada)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          zip="$(ls dist/*-NineSolsDualSense-*.zip | head -n 1)"
+          version="$(basename "$zip" .zip | sed -E 's/^.*-NineSolsDualSense-//')"
+          tag="nine-sols-v${version}"
+          notes="dist/NineSolsDualSense-${version}-notas.md"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Ja existe uma release (ou rascunho) com a tag $tag. Apague-a ou aumente a versao." >&2
+            exit 1
+          fi
+          {
+            echo "> Rascunho gerado pelo CI. O ZIP anexado foi compilado contra referencias publicas de uma versao anterior do jogo."
+            echo "> Antes de publicar, confira o SHA-256 ou substitua pelo ZIP validado localmente (docs/publicacao.md)."
+            echo
+            cat "$notes"
+          } > body.md
+          gh release create "$tag" --draft --target "$TARGET_SHA" \
+            --title "Nine Sols DualSense ${version}" --notes-file body.md \
+            "$zip" dist/SHA256SUMS.txt
+          echo "Rascunho criado: $tag (visivel apenas para quem pode editar o repositorio)."
