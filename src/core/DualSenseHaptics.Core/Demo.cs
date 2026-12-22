@@ -43,6 +43,7 @@ namespace DualSenseHaptics.Core
 
         private int _index = -1;
         private bool _single;
+        private double _lead = -1.0;
         private double _phaseStart;
         private int _timelineNext;
 
@@ -69,7 +70,7 @@ namespace DualSenseHaptics.Core
             {
                 DemoStep? s = Current;
                 if (s == null || Phase == DemoPhase.Idle) return 0.0;
-                double length = Phase == DemoPhase.Lead ? s.LeadSeconds : s.PlaySeconds;
+                double length = Phase == DemoPhase.Lead ? LeadOf(s) : s.PlaySeconds;
                 double left = length - (_engine.CurrentTime - _phaseStart);
                 return left > 0.0 ? left : 0.0;
             }
@@ -85,6 +86,22 @@ namespace DualSenseHaptics.Core
         public bool StartSingle(int index)
         {
             return Start(index, true);
+        }
+
+        /// <summary>
+        /// Plays one step after a lead of the caller's choice: someone who has just pressed "test" on
+        /// that very effect does not need its name announced first.
+        /// </summary>
+        public bool StartSingle(int index, double leadSeconds)
+        {
+            if (!Start(index, true)) return false;
+            _lead = leadSeconds > 0.0 ? leadSeconds : 0.0;
+            return true;
+        }
+
+        private double LeadOf(DemoStep step)
+        {
+            return _lead >= 0.0 ? _lead : step.LeadSeconds;
         }
 
         /// <summary>Repeats the current (or last) step on its own.</summary>
@@ -124,6 +141,7 @@ namespace DualSenseHaptics.Core
         private void Enter(int index)
         {
             _index = index;
+            _lead = -1.0;
             Phase = DemoPhase.Lead;
             _phaseStart = _engine.CurrentTime;
             _timelineNext = 0;
@@ -152,7 +170,7 @@ namespace DualSenseHaptics.Core
 
             if (Phase == DemoPhase.Lead)
             {
-                if (now - _phaseStart < step.LeadSeconds) return;
+                if (now - _phaseStart < LeadOf(step)) return;
                 Phase = DemoPhase.Playing;
                 _phaseStart = now;
                 _timelineNext = 0;

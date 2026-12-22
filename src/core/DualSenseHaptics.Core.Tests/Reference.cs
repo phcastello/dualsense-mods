@@ -22,6 +22,8 @@ namespace DualSenseHaptics.Core.Tests
             s.Damage = new DamageSettings { MinIntensity = 0.3f, MaxIntensity = 0.9f, MinMs = 110, MaxMs = 320, FullScaleFraction = 0.3f, HighRatio = 0.55f, FadeFraction = 0.6f };
             s.Talisman.PrepareStartIntensity = 0.06f;
             s.Talisman.PrepareEndIntensity = 0.5f;
+            s.Talisman.PrepareHighRatio = 0.6f;
+            s.Talisman.PrepareRampMs = 1200;
             s.Talisman.DetonationMs = 160;
             s.Talisman.DetonationLow = 0.95f;
             s.Talisman.DetonationHigh = 0.75f;

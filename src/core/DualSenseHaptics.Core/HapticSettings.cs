@@ -84,6 +84,8 @@ namespace DualSenseHaptics.Core
     public sealed class ParrySettings
     {
         public bool Enabled = true;
+        /// <summary>Scales this effect alone, 0..1, on top of the master multiplier.</summary>
+        public float Strength = 1f;
         public int DurationMs = 100;
         /// <summary>Low-frequency (heavy) motor.</summary>
         public float Low = 1.0f;
@@ -98,6 +100,7 @@ namespace DualSenseHaptics.Core
 
         internal void Sanitize(int maxEffectMs)
         {
+            Strength = MathUtil.Clamp01(Strength);
             DurationMs = HapticSettings.ClampInt(DurationMs, 10, maxEffectMs);
             Low = MathUtil.Clamp01(Low);
             High = MathUtil.Clamp01(High);
@@ -113,6 +116,8 @@ namespace DualSenseHaptics.Core
         public bool Enabled = true;
         /// <summary>Lets the engine infer lateness from "parryable impact, then press". Off = only direct ParryLate events.</summary>
         public bool HeuristicEnabled = true;
+        /// <summary>Scales this effect alone, 0..1, on top of the master multiplier.</summary>
+        public float Strength = 1f;
         public int PulseMs = 70;
         public int GapMs = 110;
         public float Low = 0.90f;
@@ -138,6 +143,7 @@ namespace DualSenseHaptics.Core
 
         internal void Sanitize(int maxEffectMs)
         {
+            Strength = MathUtil.Clamp01(Strength);
             PulseMs = HapticSettings.ClampInt(PulseMs, 10, 200);
             GapMs = HapticSettings.ClampInt(GapMs, 20, 400);
             if (PulseMs * 2 + GapMs > maxEffectMs)
@@ -163,6 +169,8 @@ namespace DualSenseHaptics.Core
     public sealed class DamageSettings
     {
         public bool Enabled = true;
+        /// <summary>Scales this effect alone, 0..1, on top of the master multiplier.</summary>
+        public float Strength = 1f;
         /// <summary>Intensity of the smallest noticeable hit.</summary>
         public float MinIntensity = 0.45f;
         /// <summary>Intensity of a hit that takes <see cref="FullScaleFraction"/> of max health or more.</summary>
@@ -180,6 +188,7 @@ namespace DualSenseHaptics.Core
 
         internal void Sanitize(int maxEffectMs)
         {
+            Strength = MathUtil.Clamp01(Strength);
             MinIntensity = MathUtil.Clamp01(MinIntensity);
             MaxIntensity = MathUtil.Clamp(MaxIntensity, MinIntensity, 1f);
             MinMs = HapticSettings.ClampInt(MinMs, 20, maxEffectMs);
@@ -244,6 +253,8 @@ namespace DualSenseHaptics.Core
     public sealed class TalismanSettings
     {
         public bool Enabled = true;
+        /// <summary>Scales the preparation and the detonation, 0..1, on top of the master multiplier.</summary>
+        public float Strength = 1f;
         public float PrepareStartIntensity = 0.25f;
         public float PrepareEndIntensity = 0.80f;
         /// <summary>Time to reach the end intensity when the game gives no real progress.</summary>
@@ -261,6 +272,7 @@ namespace DualSenseHaptics.Core
 
         internal void Sanitize(int maxEffectMs)
         {
+            Strength = MathUtil.Clamp01(Strength);
             PrepareStartIntensity = MathUtil.Clamp01(PrepareStartIntensity);
             PrepareEndIntensity = MathUtil.Clamp01(PrepareEndIntensity);
             PrepareRampMs = HapticSettings.ClampInt(PrepareRampMs, 50, 20000);
@@ -277,6 +289,8 @@ namespace DualSenseHaptics.Core
     public sealed class DeathSettings
     {
         public bool Enabled = true;
+        /// <summary>Scales this effect alone, 0..1, on top of the master multiplier.</summary>
+        public float Strength = 1f;
         public int DurationMs = 1000;
         public float StartIntensity = 1.00f;
         public float HighRatio = 0.7f;
@@ -285,6 +299,7 @@ namespace DualSenseHaptics.Core
 
         internal void Sanitize(int maxEffectMs)
         {
+            Strength = MathUtil.Clamp01(Strength);
             DurationMs = HapticSettings.ClampInt(DurationMs, 50, maxEffectMs);
             StartIntensity = MathUtil.Clamp01(StartIntensity);
             HighRatio = MathUtil.Clamp01(HighRatio);

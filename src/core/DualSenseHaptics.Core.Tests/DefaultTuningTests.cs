@@ -154,6 +154,70 @@ namespace DualSenseHaptics.Core.Tests
             Assert.True(felt.LowMs > 200 && felt.HighMs > 200);
         }
 
+        [Theory]
+        [InlineData(30)]
+        [InlineData(60)]
+        [InlineData(120)]
+        public void EveryEffect_KeepsAFloor_OnBothMotors(int fps)
+        {
+            for (int phase = 0; phase < 34; phase += 3)
+            {
+                Floor(fps, phase, HapticEvent.ParryPerfect(1), 90, 90);
+                Floor(fps, phase, HapticEvent.ParryImprecise(1), 1.1 * GameParry, GameParry);
+                Felt late = Floor(fps, phase, HapticEvent.ParryLate(1), 100, 100);
+                Assert.True(late.Samples.Max(x => x.Low) >= 0.8f && late.Samples.Max(x => x.High) >= 0.8f);
+                Floor(fps, phase, HapticEvent.Damage(0.05f * 135f, 128f, 135f, 1), 0.24 * GameHit, 0.21 * GameHit);
+                Floor(fps, phase, HapticEvent.Damage(0.10f * 135f, 121f, 135f, 1), 0.38 * GameHit, 0.34 * GameHit);
+                Floor(fps, phase, HapticEvent.TalismanDetonated(), 250, 250);
+                Floor(fps, phase, HapticEvent.Death(), 420, 300);
+            }
+            var s = new HapticSettings();
+            Assert.True(s.Talisman.PrepareEndIntensity >= 0.7f && s.Talisman.PrepareEndIntensity * s.Talisman.PrepareHighRatio >= 0.4f);
+        }
+
+        private static Felt Floor(int fps, int phase, HapticEvent e, double low, double high)
+        {
+            Felt felt = Play(fps, (phase, e));
+            Assert.True(felt.LowMs >= low && felt.HighMs >= high, fps + " fps, phase " + phase + ", " + e.Kind + ": " + felt.LowMs + "/" + felt.HighMs);
+            return felt;
+        }
+
+        [Fact]
+        public void AParryDuringAStrongVibration_IsSetApartBySilence_OnBothSides()
+        {
+            var under = new[] { HapticEvent.Damage(30f, 105f, 135f, 5), HapticEvent.Damage(34f, 101f, 135f, 5), HapticEvent.TalismanDetonated() };
+            foreach (HapticEvent first in under)
+                for (int at = 100; at <= 220; at += 7)
+                {
+                    Felt felt = Play(60, (0, first), (at, HapticEvent.ParryPerfect(1)));
+                    Assert.True(felt.Silences().Count == 1 && felt.Silences()[0] >= 28, first.Kind + " then a parry at " + at);
+                    Assert.Equal(0f, felt.Samples[at + 45 + 100 + 36].Low);        // nothing left under it
+                }
+            Felt over = Play(60, (0, HapticEvent.NativeRumble(1f, 1f, 0.394f)), (397, HapticEvent.ParryPerfect(1)));
+            Assert.True(over.Silences().Count == 1 && over.Silences()[0] >= 28);   // over by the clock, still on the motors
+        }
+
+        [Fact]
+        public void ATickOfPoison_NeverCutsAStrongHitShort()
+        {
+            double alone = Play(60, (0, HapticEvent.Damage(30f, 105f, 135f, 5))).LowMs;
+            for (int at = 85; at < 460; at += 15)
+                Assert.True(Play(60, (0, HapticEvent.Damage(30f, 105f, 135f, 5)), (at, HapticEvent.Damage(1.35f, 103f, 135f))).LowMs >= alone - 1, "at " + at);
+        }
+
+        [Fact]
+        public void AHitDuringALongEffect_IsStillFelt()
+        {
+            double alone = Play(60, (0, HapticEvent.Damage(30f, 105f, 135f, 5))).LowMs;
+            foreach (HapticEvent first in new[] { HapticEvent.ParryImprecise(1), HapticEvent.TalismanDetonated() })
+                for (int at = 60; at <= 340; at += 20)
+                {
+                    Felt felt = Play(60, (0, first), (at, HapticEvent.Damage(30f, 105f, 135f, 5)));
+                    double after = felt.Samples.Skip(Math.Max(at, 150)).Sum(x => (double)x.Low);
+                    Assert.True(after >= 0.7 * alone, first.Kind + ", hit at " + at + ": " + after);
+                }
+        }
+
         [Fact]
         public void Death_FadesAllTheWay_AndIsBrief()
         {

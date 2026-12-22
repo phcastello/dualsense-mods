@@ -52,6 +52,46 @@ namespace DualSenseHaptics.Core
 
         public int SegmentCount { get { return _segments.Length; } }
 
+        /// <summary>The same shape, ending dry after <paramref name="seconds"/> if it is longer than that.</summary>
+        public RumblePattern Cut(double seconds)
+        {
+            if (!(seconds < TotalSeconds)) return this;
+            var kept = new System.Collections.Generic.List<RumbleSegment>();
+            double left = seconds;
+            for (int i = 0; i < _segments.Length && left > 0.0; i++)
+            {
+                RumbleSegment s = _segments[i];
+                if (s.Seconds > left)
+                {
+                    float k = (float)(left / s.Seconds);
+                    s.LowEnd = MathUtil.Lerp(s.LowStart, s.LowEnd, k);
+                    s.HighEnd = MathUtil.Lerp(s.HighStart, s.HighEnd, k);
+                    s.Seconds = left;
+                }
+                left -= s.Seconds;
+                kept.Add(s);
+            }
+            return new RumblePattern(kept.ToArray(), TextureHz, TextureDepth);
+        }
+
+        /// <summary>What the heavy motor still has to do from <paramref name="t"/> on, in seconds at full strength (texture aside).</summary>
+        public double HeavyLeft(double t)
+        {
+            double acc = 0.0, sum = 0.0;
+            for (int i = 0; i < _segments.Length; i++)
+            {
+                RumbleSegment s = _segments[i];
+                double from = Math.Max(0.0, t - acc);
+                if (s.Seconds > 0.0 && from < s.Seconds)
+                {
+                    float start = MathUtil.Lerp(s.LowStart, s.LowEnd, (float)(from / s.Seconds));
+                    sum += (s.Seconds - from) * (start + s.LowEnd) / 2.0;
+                }
+                acc += s.Seconds;
+            }
+            return sum;
+        }
+
         /// <summary>Values at <paramref name="t"/> seconds from the start. False once the pattern is over.</summary>
         public bool Evaluate(double t, out float low, out float high)
         {

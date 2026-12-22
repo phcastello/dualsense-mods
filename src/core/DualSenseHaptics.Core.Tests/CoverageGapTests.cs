@@ -289,6 +289,9 @@ namespace DualSenseHaptics.Core.Tests
             B("ParryLate.AmbiguityWindowMs", 250, 0, 5000), B("ParryLate.CooldownMs", 400, 0, 10000),
             B("ParryLate.ConfirmMs", 0, 0, 1000), B("ParryLate.ConfirmMaxMs", 1000, 100, 5000),
 
+            B("ParryPerfect.Strength", 1.0, 0, 1), B("ParryImprecise.Strength", 1.0, 0, 1), B("ParryLate.Strength", 1.0, 0, 1),
+            B("Damage.Strength", 1.0, 0, 1), B("Talisman.Strength", 1.0, 0, 1), B("Death.Strength", 1.0, 0, 1),
+
             B("Damage.MinIntensity", 0.45, 0, 1), B("Damage.MaxIntensity", 1.0, 0.45, 1), B("Damage.MinMs", 160, 20, 1500),
             B("Damage.MaxMs", 500, 160, 1500), B("Damage.FullScaleFraction", 0.25, 0.01, 1), B("Damage.HighRatio", 0.90, 0, 1), B("Damage.FadeFraction", 0.35, 0, 1),
             B("Damage.CombineWindowMs", 80, 0, 1000),
