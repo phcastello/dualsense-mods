@@ -566,8 +566,9 @@ namespace DualSenseHaptics.Core
         {
             SetHealth(e.B, e.C);
             EvaluateLowHealth(now, false);
-            if (_late.HasPending && e.A > 0f && now - _late.PendingImpact > 0.05 &&
-                !(e.ContactId != 0 && e.ContactId == _late.PendingContact) && _late.CancelPending())
+            // Damage without identity (poison, fire) is no other attack: it says nothing about the press.
+            if (_late.HasPending && e.A > 0f && e.ContactId != 0 && now - _late.PendingImpact > 0.05 &&
+                e.ContactId != _late.PendingContact && _late.CancelPending())
             {
                 LogStateAt(now, "late", "cancelled: other damage before confirmation");
             }
@@ -866,7 +867,12 @@ namespace DualSenseHaptics.Core
             }
             if (inst.Pattern == null || now - inst.Start >= inst.Pattern.TotalSeconds)
             {
+                // It ended by the clock, not at the moment this tick noticed it. The later end is
+                // kept, because several effects may run out in one tick.
+                double last = _lastOwnedEnd;
+                if (inst.Owned) LaterEnd(ref last, inst, now);
                 EndInstance(now, ref slot, "finished");
+                _lastOwnedEnd = last;
             }
         }
 
@@ -874,21 +880,24 @@ namespace DualSenseHaptics.Core
         private bool MotorsOn { get { return _sentLow > 0f || _sentHigh > 0f; } }
 
         /// <summary>
-        /// First tick an effect lives through. If its whole length already went by (one long frame),
+        /// First tick an effect could play in. If its whole length already went by (one long frame),
         /// it starts now, so it is felt instead of being logged as played and never sent. The same
         /// when the silence it needed before it fell between two ticks and never reached the motors.
         /// </summary>
         private void FirstTick(double now, Instance? inst)
         {
             if (inst == null || inst.Ticked) return;
-            inst.Ticked = true;
             if (inst.Sustained || inst.Pattern == null) return;
             bool tooOld = now - inst.Created > LateStartLimit;             // too old to mean anything
-            if (inst.NeedsGap && !tooOld && now >= inst.Start && MotorsOn)
+            bool needsGap = inst.NeedsGap;
+            inst.NeedsGap = false;                                         // this tick sends the silence
+            if (now < inst.Start) return;                                  // no chance to play it yet
+            if (needsGap && !tooOld && MotorsOn)
             {
                 inst.Start = now + _settings.RetriggerGapMs / 1000.0;
                 return;
             }
+            inst.Ticked = true;
             // Two pulses that lost the first one would read as a parry: they need both.
             double needed = inst.Kind == EffectKind.ParryLate ? _settings.ParryLate.PulseMs / 1000.0 : inst.Pattern.TotalSeconds;
             if (now - inst.Start < needed) return;                         // enough of it is still ahead
