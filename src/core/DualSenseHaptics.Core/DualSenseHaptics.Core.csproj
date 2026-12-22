@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Nucleo compartilhado. NAO referencia Unity, BepInEx, Steamworks nem nenhum jogo.
+    netstandard2.0 para carregar no Mono dos jogos e nos testes em .NET moderno.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>DualSenseHaptics.Core</AssemblyName>
+    <RootNamespace>DualSenseHaptics.Core</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>Game-agnostic haptic pattern engine (rumble, lightbar alert, trigger resistance).</Description>
+  </PropertyGroup>
+
+</Project>
