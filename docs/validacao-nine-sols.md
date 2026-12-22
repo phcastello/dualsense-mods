@@ -16,6 +16,8 @@ separadas de propósito, porque uma não prova a outra:
 | Commit | `a2bf254` (etiqueta `nine-sols-v0.1.0`) |
 | Pacote | `phcastello-NineSolsDualSense-0.1.0.zip` |
 | SHA-256 do pacote | `9ed8224cef897f536c7e9945ae2745e53c6c190bf1893c94430cc4ed6ec0068b` |
+| Instalador | `NineSolsDualSense-0.1.0-Setup.cmd` |
+| SHA-256 do instalador | `b6993fd4f0aeb58313703cc00d7f01349eaf1ceb1d74122760ff097add429743` |
 | Jogo | Nine Sols (Steam), build 21343987, `202512301623.bbde385f.0`, Unity 2022.3.62f3 |
 | Carregador | BepInExPack 5.4.2305 |
 | r2modman | 3.2.22 |
@@ -140,7 +142,33 @@ Observações do r2modman 3.2.22:
   `doorstop_config.ini`, `.doorstop_version`) e não os remove; com eles o jogo continua abrindo
   sem mod pela Steam.
 
+## Instalador de dois cliques
+
+**No jogo de verdade** (22/12/2026), com a pasta como a Steam a deixa, sem nada ao lado do instalador e com o
+arquivo exato desta página:
+
+| Passo | Resultado |
+|---|---|
+| Abrir sem nenhum argumento | achou o jogo pela Steam, baixou os dois pacotes, conferiu e instalou |
+| Abrir o jogo pela Steam, só isso | 14 de 14 ganchos, sem erros |
+| *Desligar os mods* e abrir pela Steam | o jogo abriu e o BepInEx não carregou |
+| *Ligar os mods de novo* | o ajuste do carregador voltou ao que era |
+| *Remover*, apagando os ajustes | pasta do jogo sem nenhuma diferença em relação à de antes (941 arquivos: nome, tamanho e data) |
+| Abrir pela Steam depois de remover | o jogo abriu sem mod |
+| Saves antes e depois | idênticos (mesmo SHA-256) |
+
+**Em pastas de teste**, 137 conferências sem falha, com a política de scripts padrão do Windows (`Restricted`):
+quem já usa outros mods, sobras do r2modman, `winhttp.dll` de outro programa, arquivos somente leitura ou em
+uso, instalação e remoção interrompidas, carregador danificado, DLL apagada pelo antivírus logo depois de
+instalada, sem internet, pacote adulterado, jogo aberto, bibliotecas da Steam em outros discos e caminhos com
+espaços, acentos e símbolos.
+
+**Não verificado:** os avisos do navegador e do Windows para um arquivo baixado, Windows 10, outros
+computadores, outros antivírus além do Windows Defender e discos exFAT.
+
 ## Como devolver tudo
+
+Quem usou o instalador só precisa abri-lo de novo e escolher *Desligar os mods* ou *Remover*. À mão:
 
 1. **Só parar**: feche a tela de ajustes (F7) ou use `Enabled = false` na configuração. A vibração para, a
    cor volta à da Steam e os gatilhos são liberados na hora.

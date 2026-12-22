@@ -13,3 +13,6 @@
 *.png binary
 *.zip binary
 *.dll binary
+
+# O cmd.exe exige CRLF.
+*.cmd   text eol=crlf

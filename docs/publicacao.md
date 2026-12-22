@@ -17,15 +17,17 @@ Este documento é o roteiro para publicar versões.
    O nome da equipe não pode ser mudado depois. Se não estiver disponível lá, gere o pacote com outro: `./build/build.ps1 -Game NineSols -Author OutroNome`.
 4. **Validação.** Confira [validacao-nine-sols.md](validacao-nine-sols.md): a versão a publicar
    deve ser a que está registrada ali, com o mesmo SHA-256.
-5. **Conteúdo.** Rode `./build/build.ps1 -Game NineSols`. O script recusa qualquer arquivo
-   fora da lista e qualquer dado da máquina dentro do pacote.
+5. **Conteúdo.** O pacote sai de `./build/build.ps1 -Game NineSols`, que recusa qualquer arquivo fora da
+   lista e qualquer dado da máquina. Rode-o **antes** da validação: um ZIP validado não é gerado de novo,
+   porque o commit fica gravado nas DLLs e o SHA-256 muda.
 
 ## O que é cada arquivo de download
 
 | Arquivo | O que é | Para quem |
 |---|---|---|
-| `phcastello-NineSolsDualSense-X.Y.Z.zip` | O mod pronto, no formato do Thunderstore/r2modman | Quem vai jogar |
-| `SHA256SUMS.txt` | Somas para conferir que o ZIP não foi alterado | Quem quiser conferir |
+| `NineSolsDualSense-X.Y.Z-Setup.cmd` | Instalador de dois cliques: baixa o carregador e o ZIP, confere e instala | Quem vai jogar |
+| `phcastello-NineSolsDualSense-X.Y.Z.zip` | O mod pronto, no formato do Thunderstore/r2modman | Quem usa r2modman ou instala à mão |
+| `SHA256SUMS.txt` | Somas do ZIP e do instalador | Quem quiser conferir |
 | `NineSolsDualSense-X.Y.Z-notas.md` | Notas curtas da versão | Texto da release |
 | **Source code (zip / tar.gz)** | Cópia do código-fonte que o GitHub gera sozinho em toda release | Quem vai programar. **Não é instalável.** |
 
@@ -58,29 +60,46 @@ está em inglês e português.
 
 **Categoria no Thunderstore:** Mods.
 
+## Instalador de dois cliques
+
+O instalador traz gravados a versão, o endereço e o SHA-256 do ZIP, e só aceita exatamente aquele arquivo.
+Gere-o do ZIP que vai para a release, depois de ele estar definitivo:
+
+```powershell
+./build/make-installer.ps1 -Zip dist/phcastello-NineSolsDualSense-0.1.0.zip
+```
+
+- Se o ZIP for trocado na release, o instalador precisa ser gerado e enviado de novo.
+- O BepInExPack também tem versão e SHA-256 fixos, no modelo `games/nine-sols/install/setup.template.cmd`.
+- Ele baixa o ZIP da release **publicada**: durante o rascunho o endereço ainda não existe. Para testar
+  antes, deixe os dois ZIPs na mesma pasta do instalador e ele os usa, se o SHA-256 conferir.
+- O arquivo não é assinado, e o navegador ou o Windows podem avisar. Não peça a ninguém para desligar
+  proteção nenhuma.
+
 ## Release no GitHub
 
 Os commits usam o nome `phcastello` e um e-mail fictício (`phcastello@example.invalid`), de
 propósito: o e-mail de um commit fica público para sempre.
 
 1. Confira que o código da versão já foi enviado (`git status` limpo e `git push` feito).
-2. Crie o rascunho, de uma das duas formas:
-   - **Pela sua máquina (recomendado):** é o ZIP registrado na validação (item 4 acima), depois de gerado de novo com a licença.
-     ```powershell
-     gh release create nine-sols-v0.1.0 --draft --title "Nine Sols DualSense 0.1.0" --notes-file dist/NineSolsDualSense-0.1.0-notas.md dist/phcastello-NineSolsDualSense-0.1.0.zip dist/SHA256SUMS.txt
-     ```
-   - **Pelo CI:** em *Actions → build → Run workflow*, escolha `target = nine-sols` e marque
-     `draft_release`. O CI compila contra referências públicas de uma versão **anterior** do
-     jogo (as DLLs do jogo não estão nem podem estar no repositório), então o ZIP dele tem
-     SHA-256 diferente do seu. Use-o para conferência ou troque o anexo pelo ZIP local antes
-     de publicar:
-     ```powershell
-     gh release upload nine-sols-v0.1.0 dist/phcastello-NineSolsDualSense-0.1.0.zip dist/SHA256SUMS.txt --clobber
-     ```
-3. Abra o rascunho no site, revise o texto e os anexos e só então clique em **Publish release**.
+2. Com o ZIP validado em `dist/`, rode `./build/make-installer.ps1 -Zip dist/phcastello-NineSolsDualSense-0.1.0.zip`.
+   Ele gera o instalador e o `SHA256SUMS.txt`.
+3. Crie o rascunho com os três arquivos e o texto de `docs/releases/`, apontando para o commit do pacote:
+   ```powershell
+   gh release create nine-sols-v0.1.0 --draft --target COMMIT_DO_PACOTE --title "Nine Sols DualSense 0.1.0" --notes-file docs/releases/nine-sols-0.1.0.md dist/NineSolsDualSense-0.1.0-Setup.cmd dist/phcastello-NineSolsDualSense-0.1.0.zip dist/SHA256SUMS.txt
+   ```
+   Para trocar ou acrescentar arquivos depois:
+   ```powershell
+   gh release upload nine-sols-v0.1.0 dist/NineSolsDualSense-0.1.0-Setup.cmd dist/SHA256SUMS.txt --clobber
+   ```
+4. Abra o rascunho no site, revise o texto e os anexos e só então clique em **Publish release**.
    Um rascunho só é visível para quem pode editar o repositório.
 
 ### Sobre o workflow
+
+O rascunho criado pelo CI serve só para conferência: ele compila contra referências públicas de uma versão
+**anterior** do jogo, então o ZIP tem outro SHA-256, e ele não inclui o instalador. Antes de publicar, troque os
+anexos pelos três arquivos locais.
 
 `.github/workflows/build.yml` só roda por disparo manual. A permissão padrão é somente
 leitura; o único job com escrita é o que cria o **rascunho** de release, e ele só existe
@@ -110,6 +129,7 @@ pacote e gere de novo.
 
 1. Altere `<Version>` em `games/nine-sols/src/NineSolsDualSense/NineSolsDualSense.csproj`.
 2. Acrescente a entrada em `games/nine-sols/package/CHANGELOG.md` e crie as notas em `docs/releases/`.
-3. `./build/build.ps1 -Game NineSols`, repita a validação e registre em `validacao-nine-sols.md`.
+3. Faça o commit, rode `./build/build.ps1 -Game NineSols`, repita a validação com esse ZIP e registre em
+   `validacao-nine-sols.md`.
 4. Publique como acima. As preferências de quem já usa (`BepInEx/config/phcastello.NineSolsDualSense.cfg`)
    são preservadas na atualização.
