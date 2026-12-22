@@ -77,7 +77,7 @@ jobs:
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $allowed = 'CHANGELOG.md','DualSenseHaptics.Core.dll','icon.png','manifest.json','NineSolsDualSense.dll','README.md'
+          $allowed = 'CHANGELOG.md','DualSenseHaptics.Core.dll','icon.png','LICENSE','manifest.json','NineSolsDualSense.dll','README.md'
           $zip = Get-ChildItem dist -Filter '*-NineSolsDualSense-*.zip' | Select-Object -First 1
           $archive = [System.IO.Compression.ZipFile]::OpenRead($zip.FullName)
           try {

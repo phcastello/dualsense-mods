@@ -14,12 +14,13 @@ Primeira versão. / First version.
   Low health: only the lightbar pulses red; your Steam colour comes back.
 - Explosão de talismã, ataque carregado (em L2/R2, se o ataque estiver lá), morte e ressurreição.
   Talisman explosion, charged attack (on L2/R2, if the attack is bound there), death and revival.
-- Painel de demonstração (F7) e registro local de eventos. / Demonstration panel (F7) and local event log.
+- Tela de ajustes (F7): força e duração de cada efeito, com botão de testar. Registro local de eventos.
+  Settings window (F7): strength and length of every effect, with a test button. Local event log.
 
 ## Requisitos / Requirements
 
-- Nine Sols (Steam), BepInExPack 5.4.2305, DualSense via Bluetooth ou cabo com Steam Input ativado.
-- Nine Sols (Steam), BepInExPack 5.4.2305, DualSense over Bluetooth or cable with Steam Input enabled.
+- Nine Sols (Steam), BepInExPack 5.4.2305, DualSense via Bluetooth (cabo não testado) com Steam Input ativado.
+- Nine Sols (Steam), BepInExPack 5.4.2305, DualSense over Bluetooth (cable not tested) with Steam Input enabled.
 
 ## Conferência / Verification
 

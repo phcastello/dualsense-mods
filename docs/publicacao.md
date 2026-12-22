@@ -1,18 +1,22 @@
 # Publicação
 
-Nada foi publicado até aqui: não existe repositório remoto, nenhum push foi feito e nenhum
-pacote foi enviado ao Thunderstore. Este documento é o roteiro para quando você decidir publicar.
+O código está em https://github.com/phcastello/dualsense-mods, sob a GPL-3.0. **Ainda não há release nem pacote no Thunderstore.**
+Este documento é o roteiro para esses próximos passos.
 
-## Antes de qualquer publicação
+## Antes de publicar um pacote
 
-1. **Licença.** Preencha a decisão em [LICENCA-PENDENTE.md](../LICENCA-PENDENTE.md) e adicione
-   o arquivo `LICENSE`. Sem isso, não publique.
-2. **Identificador de autor.** O pacote usa `phcastello`. No Thunderstore esse nome é o da
+1. **Licença.** GPL-3.0, somente a versão 3. O `LICENSE` da raiz vai dentro do ZIP e o guia do pacote
+   aponta para o código-fonte. O código da versão publicada precisa estar no repositório.
+2. **Regras das lojas.** Leia-as antes de enviar: no Thunderstore, as
+   [regras gerais](https://wiki.thunderstore.io/moderation/global-rules) e a
+   [página sobre IA](https://wiki.thunderstore.io/llms-and-ai-generated-files); o Nexus Mods pede em todo
+   envio uma declaração sobre uso de IA.
+3. **Identificador de autor.** O pacote usa `phcastello`. No Thunderstore esse nome é o da
    *equipe* (team) que envia o pacote e precisa ser exatamente igual, com as mesmas maiúsculas.
-   Se o nome não estiver disponível lá, gere o pacote com outro: `./build/build.ps1 -Game NineSols -Author OutroNome`.
-3. **Validação.** Confira [validacao-nine-sols.md](validacao-nine-sols.md): a versão a publicar
+   O nome da equipe não pode ser mudado depois. Se não estiver disponível lá, gere o pacote com outro: `./build/build.ps1 -Game NineSols -Author OutroNome`.
+4. **Validação.** Confira [validacao-nine-sols.md](validacao-nine-sols.md): a versão a publicar
    deve ser a que está registrada ali, com o mesmo SHA-256.
-4. **Conteúdo.** Rode `./build/build.ps1 -Game NineSols`. O script recusa qualquer arquivo
+5. **Conteúdo.** Rode `./build/build.ps1 -Game NineSols`. O script recusa qualquer arquivo
    fora da lista e qualquer dado da máquina dentro do pacote.
 
 ## O que é cada arquivo de download
@@ -41,7 +45,7 @@ está em inglês e português.
 
 - Nine Sols, versão da Steam, build 21343987 (`202512301623.bbde385f.0`), Windows.
 - BepInExPack 5.4.2305 (dependência declarada).
-- DualSense por Bluetooth ou cabo, com Steam Input ativado para o jogo. Barra de luz e
+- DualSense por Bluetooth (cabo não testado), com Steam Input ativado para o jogo. Barra de luz e
   gatilhos dependem do Steam Input; a vibração funciona com qualquer controle que o jogo reconheça.
 - Não depende de outros mods. Não foi testado junto com outros mods que alterem a vibração.
 
@@ -51,38 +55,16 @@ está em inglês e português.
 - A resistência no gatilho só existe se o ataque estiver em L2 ou R2; o mod não remapeia nada.
 - Uma atualização do jogo pode desativar um efeito até o mod ser atualizado; o registro avisa qual.
 
-**Categorias sugeridas no Thunderstore:** Mods (e "Client-side", se existir na comunidade).
+**Categoria no Thunderstore:** Mods.
 
-## Primeira publicação no GitHub
+## Release no GitHub
 
-O repositório local já está pronto (um commit por etapa, ramo `main`, sem remoto). Os commits
-usam o nome `phcastello` e um e-mail fictício (`phcastello@example.invalid`), de propósito: o
-e-mail de um commit fica público para sempre. Se quiser que eles apareçam ligados à sua conta,
-troque pelo endereço *noreply* que o GitHub mostra em *Settings → Emails* **antes** do primeiro push:
+Os commits usam o nome `phcastello` e um e-mail fictício (`phcastello@example.invalid`), de
+propósito: o e-mail de um commit fica público para sempre.
 
-```powershell
-git config user.email SEU-ENDERECO@users.noreply.github.com
-```
-```powershell
-git rebase --root --exec "git commit --amend --no-edit --reset-author"
-```
-
-Isso reescreve os commits; o identificador anotado em `validacao-nine-sols.md` passa a ser outro.
-
-Passos, todos seus:
-
-1. Crie um repositório **vazio** no GitHub (sem README nem licença gerados lá).
-2. Na pasta do projeto:
-   ```powershell
-   git remote add origin https://github.com/SEU-USUARIO/dualsense-mods.git
-   ```
-   ```powershell
-   git push -u origin main
-   ```
-3. Confira no site que não subiu nada de `dist/`, nenhuma DLL e nenhum `local.props`
-   (o `.gitignore` já barra esses casos).
-4. Release, de uma das duas formas:
-   - **Pela sua máquina (recomendado):** é o ZIP validado no jogo.
+1. Confira que o código da versão já foi enviado (`git status` limpo e `git push` feito).
+2. Crie o rascunho, de uma das duas formas:
+   - **Pela sua máquina (recomendado):** é o ZIP registrado na validação (item 4 acima), depois de gerado de novo com a licença.
      ```powershell
      gh release create nine-sols-v0.1.0 --draft --title "Nine Sols DualSense 0.1.0" --notes-file dist/NineSolsDualSense-0.1.0-notas.md dist/phcastello-NineSolsDualSense-0.1.0.zip dist/SHA256SUMS.txt
      ```
@@ -94,7 +76,7 @@ Passos, todos seus:
      ```powershell
      gh release upload nine-sols-v0.1.0 dist/phcastello-NineSolsDualSense-0.1.0.zip dist/SHA256SUMS.txt --clobber
      ```
-5. Abra o rascunho no site, revise o texto e os anexos e só então clique em **Publish release**.
+3. Abra o rascunho no site, revise o texto e os anexos e só então clique em **Publish release**.
    Um rascunho só é visível para quem pode editar o repositório.
 
 ### Sobre o workflow
@@ -109,7 +91,8 @@ janeiro de 2025; se preferir não depender dele, use sempre `target = core` e pu
 
 ## Primeira publicação no Thunderstore
 
-1. Entre em thunderstore.io e crie uma equipe com o nome exato do autor do pacote (`phcastello`).
+1. Entre em thunderstore.io com GitHub, Discord ou Overwolf e, em *Teams*, crie uma equipe com o
+   nome exato do autor do pacote (`phcastello`).
 2. Na comunidade **Nine Sols**, use **Upload**, escolha a equipe, a comunidade e as categorias
    e envie o ZIP **intacto** de `dist/`.
 3. O site valida o pacote na hora (manifesto, ícone 256x256, README sem BOM). O mesmo conjunto
@@ -117,7 +100,8 @@ janeiro de 2025; se preferir não depender dele, use sempre `target = core` e pu
 4. Depois de publicado, o r2modman passa a instalar o mod pela aba **Online**, puxando o
    BepInExPack sozinho; o *Import local mod* deixa de ser necessário.
 
-Uma versão publicada no Thunderstore não pode ser substituída: para corrigir, aumente o número
+Uma versão publicada no Thunderstore não pode ser substituída nem apagada pelo autor (dá para marcá-la
+como obsoleta e corrigir o README e o CHANGELOG pela página). Para corrigir o mod, aumente o número
 da versão no `.csproj`, crie `docs/releases/nine-sols-X.Y.Z.md`, atualize o `CHANGELOG.md` do
 pacote e gere de novo.
 

@@ -125,6 +125,7 @@ try {
         Copy-Item -LiteralPath (Join-Path $binDir $name) -Destination $stage
     }
     Copy-Item -LiteralPath (Join-Path $packageDir 'icon.png') -Destination $stage
+    if (-not (Test-Path -LiteralPath (Join-Path $Root 'LICENSE'))) { throw 'Falta o arquivo LICENSE na raiz: a GPL exige que ele acompanhe o pacote.' }
 
     # Textos entram sempre com fim de linha LF e sem BOM, qualquer que seja o checkout
     # ou a edicao do PowerShell: o mesmo codigo-fonte gera os mesmos bytes.
@@ -133,6 +134,9 @@ try {
         $text = [System.IO.File]::ReadAllText((Join-Path $packageDir $name), $utf8NoBom)
         [System.IO.File]::WriteAllText((Join-Path $stage $name), ($text -replace "`r`n", "`n"), $utf8NoBom)
     }
+
+    $licenseText = [System.IO.File]::ReadAllText((Join-Path $Root 'LICENSE'), $utf8NoBom)
+    [System.IO.File]::WriteAllText((Join-Path $stage 'LICENSE'), ($licenseText -replace "`r`n", "`n"), $utf8NoBom)
 
     # manifest.json: o texto do repositorio e mantido; so o numero da versao e trocado pelo do .csproj.
     $manifestText = [System.IO.File]::ReadAllText((Join-Path $packageDir 'manifest.json'), $utf8NoBom) -replace "`r`n", "`n"
@@ -148,7 +152,7 @@ try {
     [System.IO.File]::WriteAllText((Join-Path $stage 'manifest.json'), $manifestText.TrimEnd() + "`n", $utf8NoBom)
 
     # ---- conferencias do pacote
-    $allowed = @($info.Binaries) + @('README.md', 'CHANGELOG.md', 'icon.png', 'manifest.json')
+    $allowed = @($info.Binaries) + @('README.md', 'CHANGELOG.md', 'LICENSE', 'icon.png', 'manifest.json')
     $staged = Get-ChildItem -LiteralPath $stage -Recurse -File
     foreach ($file in $staged) {
         if ($allowed -notcontains $file.Name) { throw "Arquivo fora da lista do pacote: $($file.Name)" }

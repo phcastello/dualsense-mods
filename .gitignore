@@ -15,6 +15,10 @@ dist/*
 **/libs-stripped/
 *.decompiled.cs
 ref/
+*.dll
+*.pdb
+*.zip
+*.sav
 
 # Dados locais e pessoais
 *.log

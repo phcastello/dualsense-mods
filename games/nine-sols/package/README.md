@@ -1,7 +1,7 @@
 # Nine Sols DualSense
 
 DualSense feedback for **Nine Sols** (Steam), driven by what really happens in the game.
-Works over **Bluetooth** with **Steam Input** left on: your lightbar colour, your button layout and the game's own vibration stay as they are.
+Works over **Bluetooth** with **Steam Input** left on: your lightbar colour and your button layout stay as they are, and the game's own vibration is kept for everything the mod has no effect for.
 
 *Português logo abaixo.*
 
@@ -16,7 +16,7 @@ Works over **Bluetooth** with **Steam Input** left on: your lightbar colour, you
 | Talisman explosion | Rising vibration while preparing, impact on the detonation |
 | Death / revival | A short fading vibration / everything cleared |
 
-It does not change difficulty, timing windows, damage, progression, achievements or inputs. It only observes.
+It does not change difficulty, timing windows, damage, progression, achievements or inputs.
 
 ## Install
 
@@ -55,7 +55,7 @@ To update, import the newer ZIP the same way; your settings are kept.
 
 - The settings window (F7) shows which controller the game sees, whether Steam Input answered, and whether the triggers are available.
 - `BepInEx/LogOutput.log` has one line when the mod loads, listing the hooks that were found.
-- `BepInEx/NineSolsDualSense/haptics-*.jsonl` is a local event log (events, relative times, chosen effect, output, errors). The only input it records is the moment parry is pressed (needed for the "late" signal); no other key or button, no screen or audio, no device identifiers. Turn it off with `[12. Log] Enabled = false`.
+- `BepInEx/NineSolsDualSense/haptics-*.jsonl` is a local event log (events, relative times, chosen effect, output, errors, which may include a file path). The only input it records is the moment parry is pressed (needed for the "late" signal); no other key or button, no screen or audio, no device identifiers. Turn it off with `[12. Log] Enabled = false`.
 
 ## Known limits
 
@@ -63,12 +63,17 @@ To update, import the newer ZIP the same way; your settings are kept.
 - Lightbar and adaptive triggers go through Steam Input. Without it (or with a non-PlayStation controller) you still get the vibration effects.
 - Built and checked against the Steam build current in December 2026. After a game update a hook may be missing; the mod then skips that effect and says so in the log.
 
+## License and source
+
+- Copyright (C) 2026 phcastello. Free software under the **GPL-3.0** (version 3 only), without any warranty; the full text is in `LICENSE`. You may use, change and share it; if you share a changed version, share its source under the same license.
+- Source code: https://github.com/phcastello/dualsense-mods
+
 ---
 
 # Português
 
 Retorno tátil do DualSense no **Nine Sols** (Steam), guiado pelo que realmente acontece no jogo.
-Funciona por **Bluetooth** com o **Steam Input** ligado: a cor da barra de luz, o seu mapeamento de botões e a vibração própria do jogo continuam como estão.
+Funciona por **Bluetooth** com o **Steam Input** ligado: a cor da barra de luz e o seu mapeamento de botões continuam como estão, e a vibração do próprio jogo é mantida em tudo que não tem efeito do mod.
 
 | Evento do jogo | O que você sente |
 |---|---|
@@ -81,7 +86,7 @@ Funciona por **Bluetooth** com o **Steam Input** ligado: a cor da barra de luz, 
 | Explosão de talismã | Vibração crescente na preparação, impacto na detonação |
 | Morte / ressurreição | Vibração curta que diminui / tudo é encerrado |
 
-Não altera dificuldade, janelas de tempo, dano, progressão, conquistas nem comandos. O mod apenas observa.
+Não altera dificuldade, janelas de tempo, dano, progressão, conquistas nem comandos.
 
 ## Instalar
 
@@ -120,10 +125,15 @@ Para atualizar, importe o ZIP mais novo do mesmo jeito; os seus ajustes são man
 
 - A tela de ajustes (F7) mostra qual controle o jogo enxerga, se o Steam Input respondeu e se os gatilhos estão disponíveis.
 - `BepInEx/LogOutput.log` tem uma linha quando o mod carrega, com os ganchos encontrados.
-- `BepInEx/NineSolsDualSense/haptics-*.jsonl` é um registro local (eventos, tempos relativos, efeito escolhido, saída, erros). O único comando registrado é o instante em que o parry é apertado (necessário para o sinal de "atrasado"); nenhuma outra tecla ou botão, nem tela, áudio ou identificadores do aparelho. Desligue com `[12. Log] Enabled = false`.
+- `BepInEx/NineSolsDualSense/haptics-*.jsonl` é um registro local (eventos, tempos relativos, efeito escolhido, saída, erros, que podem conter um caminho de arquivo). O único comando registrado é o instante em que o parry é apertado (necessário para o sinal de "atrasado"); nenhuma outra tecla ou botão, nem tela, áudio ou identificadores do aparelho. Desligue com `[12. Log] Enabled = false`.
 
 ## Limitações conhecidas
 
 - O sinal de "atrasado" é uma estimativa cautelosa: só dispara quando um ataque aparável acerta e o parry é apertado logo em seguida, sem mais nada acontecendo. Casos ambíguos ficam em silêncio. O jogo guarda o aperto do parry por meio segundo e ainda pode usá-lo contra o golpe seguinte; por isso os dois pulsos chegam cerca de meio segundo depois do aperto, quando o jogo o descarta sem usar, e nunca chegam se aquele aperto acabar aparando algo. `[5. LateParry] WaitForGame = false` faz tocar na hora. Desligue o sinal em `[5. LateParry]`.
 - Barra de luz e gatilhos adaptáveis passam pelo Steam Input. Sem ele (ou com um controle que não seja PlayStation) os efeitos de vibração continuam funcionando.
 - Compilado e conferido com a versão da Steam de dezembro de 2026. Depois de uma atualização do jogo um gancho pode faltar; o mod então pula aquele efeito e avisa no log.
+
+## Licença e código-fonte
+
+- Copyright (C) 2026 phcastello. Software livre sob a **GPL-3.0** (somente a versão 3), sem nenhuma garantia; o texto completo está em `LICENSE`. Você pode usar, alterar e compartilhar; se compartilhar uma versão alterada, compartilhe o código dela sob a mesma licença.
+- Código-fonte: https://github.com/phcastello/dualsense-mods

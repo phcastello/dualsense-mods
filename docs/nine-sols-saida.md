@@ -49,8 +49,7 @@ Detalhes que importam:
 
 Em pausa, perda de foco, troca de cena, desconexão do controle, desativação (`Enabled = false`)
 e saída do jogo, o mod zera a vibração, devolve a cor à Steam e libera os gatilhos. Um zero
-recusado é repetido a cada 100 ms até ser aceito (com limite); uma devolução de cor ou de
-gatilho que falhar é tentada de novo na próxima oportunidade. Ao voltar, o estado é recalculado
+recusado é repetido a cada 100 ms até ser aceito (com limite). Ao voltar, o estado é recalculado
 a partir da vida real; pulsos antigos não são reproduzidos.
 
 Se o jogo for encerrado à força (processo morto), o mod não tem chance de limpar. Nesse caso a
@@ -92,7 +91,7 @@ quando outro programa escrever no controle ou ao desligar e religar o controle.
 
 | Alternativa | Por que não |
 |---|---|
-| DSX | É pago; fora do combinado. |
+| DSX | É pago. |
 | DualPulse (gratuito) | Seria um segundo programa escrevendo no controle: ele substitui a cor da Steam a cada escrita, pede para desligar o Steam Input por jogo e fica residente. Só acrescentaria os gatilhos, que já saem pela Steam. |
 | Escrita HID direta por Bluetooth a partir do jogo | Possível sem driver, mas concorre com a Steam pelo mesmo relatório de saída (risco de cortar vibração e brigar pela cor) e deixa gatilho preso em caso de falha. Ficaria como opção futura, desligada por padrão, se a Steam deixasse de atender. |
 | Áudio háptico nativo | Não disponível por Bluetooth por este caminho; exigiria cabo. |

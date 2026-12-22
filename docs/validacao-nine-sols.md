@@ -13,13 +13,16 @@ separadas de propósito, porque uma não prova a outra:
 | Item | Valor |
 |---|---|
 | Mod | 0.1.0 |
-| Commit | `2b16ea8` |
+| Commit | `52f9ab5` |
 | Pacote | `phcastello-NineSolsDualSense-0.1.0.zip` |
-| SHA-256 do pacote | `6a598212131d1e749ca6e63523791d0de550f8d1e683f656e52f87cd92553841` |
+| SHA-256 do pacote | `5ab53df760e84ba94c116feae287b28fc159035c0cfeca7f12f52c60510caba1` |
 | Jogo | Nine Sols (Steam), build 21343987, `202512301623.bbde385f.0`, Unity 2022.3.62f3 |
 | Carregador | BepInExPack 5.4.2305 |
 | r2modman | 3.2.22 |
 | Data | 22/12/2026 |
+
+Este pacote é anterior à licença: não traz o `LICENSE` nem o link do código-fonte. **Não o publique.**
+Antes da release, gere o pacote de novo, repita a conferência e atualize aqui o commit e o SHA-256.
 
 ## Configuração do controle
 
@@ -41,15 +44,18 @@ Detalhes, limites e alternativas descartadas: [nine-sols-saida.md](nine-sols-sai
 
 | Efeito | Simulado | Jogo disparou | Enviado ao controle | Sentido pelo jogador |
 |---|---|---|---|---|
-| Parry perfeito | sim | sim (4 vezes) | sim | rodada 2 |
-| Parry impreciso | sim | sim (2 vezes) | sim | rodada 2 |
-| Tentativa provavelmente atrasada | sim | ainda não (1 caso, descartado: aperto no mesmo instante do golpe) | sim, pela demonstração | rodada 2 |
-| Dano recebido | sim | sim (9 vezes) | sim | rodada 2 |
-| Vida baixa (barra de luz) e devolução da cor | sim | sim (1 vez) | sim, alerta e devolução | pendente |
+| Parry perfeito | sim | sim (4 na rodada 1, 4 na 2) | sim | sim (*) |
+| Parry impreciso | sim | sim (2 e 12) | sim | sim (*) |
+| Tentativa provavelmente atrasada | sim | sim (1 na rodada 2, confirmada pelo jogo) | sim | sim (*) |
+| Dano recebido | sim | sim (9 e 12) | sim | sim (*) |
+| Vida baixa (barra de luz) e devolução da cor | sim | sim (1 e 2) | sim, alerta e devolução | pendente: o jogador não comentou a luz |
 | Ataque carregado (gatilho) | sim | não se aplica (o ataque não está em L2/R2) | sim, pela demonstração | pendente |
-| Explosão de talismã | sim | ainda não | sim, pela demonstração | rodada 2 |
-| Morte | sim | sim (1 vez) | sim | rodada 2 |
+| Explosão de talismã | sim | sim (3 na rodada 2) | sim | sim (*) |
+| Morte | sim | sim (1 e 1) | sim | sim (*) |
 | Ressurreição | sim | sim (vida de volta após a cena) | sim (nenhum resíduo) | pendente |
+
+(*) Confirmação geral, não efeito por efeito: depois da rodada 2 o jogador aprovou o conjunto, sem
+comentar cada um.
 
 "Pendente" quer dizer que **ainda não foi verificado**, não que falhou. Morte, talismã e ataque
 carregado só mudam de estado se acontecerem naturalmente: a validação não pede para perder
@@ -68,20 +74,41 @@ substituem. Em "milissegundos a plena força" (motor pesado / motor leve):
 | Parry perfeito | 60 / 60 | 15 / 45 | cerca de 100 / 100 |
 | Dano comum (22% da vida) | 400 / 400 | 143 / 79 | cerca de 360 / 320 |
 
-A afinação foi refeita com a vibração do jogo como piso, e um teste automático impede que ela volte
-a ficar abaixo disso.
+A afinação foi refeita tomando a vibração do jogo como referência: parries acima dela, golpes a partir
+de 25% da vida iguais a ela e golpes menores proporcionais à vida perdida (cerca de um quarto dela em um
+golpe de 5%). Um teste automático fixa esses pisos.
 
-**Rodada 2**: pendente, com a afinação nova.
+**Rodada 2** (22/12/2026, afinação nova, pacote `c43652bb…`, 23 minutos). Todas as chamadas foram aceitas,
+sem erros no registro. O jogador aprovou a intensidade. O sinal de atrasado e a explosão de talismã
+aconteceram em jogo pela primeira vez.
+
+O pacote desta página veio depois da rodada 2. Ele mantém as mesmas forças e durações e muda três coisas:
+a tela de ajustes, a força por efeito (que começa em 100%) e o que acontece quando dois efeitos se
+sobrepõem. **Essas mudanças ainda não foram sentidas com o controle na mão.**
+
+## Tela de ajustes (F7)
+
+Conferida no jogo, no menu inicial, sem controle e sem carregar save:
+
+| Verificação | Resultado |
+|---|---|
+| Páginas, botões e controles deslizantes com o mouse | ok |
+| Mudança salva no arquivo; "padrão" e "Voltar ao padrão" devolvem o valor | ok |
+| Clique e tecla sobre o menu do jogo com a tela aberta | ignorados pelo jogo |
+| O mesmo clique com a tela fechada | abre as opções do jogo |
+| Arquivo editado à mão no mesmo instante em que a tela muda outro ajuste | as duas mudanças ficam |
+| Testar sem controle | a tela avisa que não há controle |
+| Testar com o controle, e abrir a tela durante uma partida | **pendente** |
 
 ## Testes sem controle
 
 | Verificação | Resultado |
 |---|---|
-| Testes automáticos do núcleo | 1565 de 1565, nenhum pulado |
+| Testes automáticos do núcleo | 1612 de 1612, nenhum pulado |
 | Núcleo, testes e replay compilam sem nenhum arquivo do jogo | sim (`build.ps1 -CoreOnly`) |
 | Compilação do adaptador | sem avisos nem erros |
 | O jogo abre, fica respondendo e fecha com o mod, sem controle | sim, sem erros no registro do BepInEx |
-| Ganchos encontrados nesta versão do jogo | 13 de 13 |
+| Ganchos encontrados nesta versão do jogo | 14 de 14 |
 | Saves antes e depois | idênticos (mesmo SHA-256) |
 
 Os testes automáticos cobrem cada evento e os casos negativos: parry duplicado e consecutivo,
@@ -100,7 +127,7 @@ Feito em um perfil novo, com os ZIPs intactos.
 | *Import local mod* com um pacote anterior: nome, autor e versão preenchidos sozinhos | ok, arquivos idênticos aos do ZIP |
 | *Start modded* com o pacote anterior | o jogo abriu e fechou, sem erros |
 | Atualização: *Import local mod* com o pacote desta página, por cima | ok, ajuste mudado antes foi preservado |
-| *Start modded* com o pacote desta página | 13 de 13 ganchos, sem erros, ajuste ainda presente |
+| *Start modded* com o pacote desta página | 14 de 14 ganchos, sem erros, ajuste ainda presente |
 | *Uninstall* | pasta do mod removida; configuração e registros ficam no perfil |
 
 Observações do r2modman 3.2.22:
@@ -113,7 +140,7 @@ Observações do r2modman 3.2.22:
 
 ## Como devolver tudo
 
-1. **Só parar**: feche o painel (F7) ou use `Enabled = false` na configuração. A vibração para, a
+1. **Só parar**: feche a tela de ajustes (F7) ou use `Enabled = false` na configuração. A vibração para, a
    cor volta à da Steam e os gatilhos são liberados na hora.
 2. **Remover o mod**: apague `BepInEx/plugins/NineSolsDualSense/` (manual) ou desinstale no r2modman.
 3. **Remover também o carregador**: apague `winhttp.dll`, `doorstop_config.ini`,

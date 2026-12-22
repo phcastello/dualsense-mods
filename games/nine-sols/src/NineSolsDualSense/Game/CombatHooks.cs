@@ -253,9 +253,8 @@ namespace NineSolsDualSense
             if (p.inputCommandQueue != null && p.inputCommandQueue.FirstInputAt(binder.gameplayActions.Parry) >= 0f) return false;
 
             // Same facing rule the game applies before it accepts a parry.
-            float x = Mathf.Sign((health.transform.position - dealer.transform.position).x);
-            float attackDir = dealer.GlobalAttackDir;
-            if (attackDir != 0f) x = attackDir;
+            float x = dealer.GlobalAttackDir;
+            if (x == 0f) x = health.transform.position.x < dealer.transform.position.x ? -1f : 1f;
             // The rule a parry started NOW would get (the game picks it when the parry begins). The
             // value stored on the parry dealer is the one of the previous parry and may be stale.
             bool holding = p.isOnRope || p.isOnLedge || p.isOnWall;

@@ -14,9 +14,9 @@ Nine Sols, Unity, BepInEx nem Steam. Recebe eventos e devolve chamadas de saída
   proporcional, rampa, decaimento);
 - **prioridade e exclusividade**: há um único emissor de vibração; o efeito de maior prioridade
   toca sozinho, nada é somado (morte > tentativa atrasada > parry > detonação > dano >
-  preparação do talismã > vibração original do jogo). Única convivência: enquanto a rampa
-  contínua da preparação toca, a vibração original do jogo é sentida por cima dela, e em cada
-  motor vale o maior dos dois valores, nunca a soma. Do jogo vale sempre o último pedido: um
+  preparação do talismã > vibração original do jogo). Só há convivência com a
+  rampa contínua da preparação e com os pulsos de dano contínuo (veneno, fogo): a vibração original
+  do jogo é sentida por cima deles, e em cada motor vale o maior dos dois valores, nunca a soma. Do jogo vale sempre o último pedido: um
   pedido novo encerra o anterior mesmo quando ele próprio é substituído por um efeito do mod;
 - **duração**: todo comando tem limite de tempo e termina com um zero confirmado;
 - **cancelamento**: duplicatas, eventos coalescidos, interrupção do talismã, morte limpando tudo;
@@ -50,7 +50,7 @@ Ele não altera janelas de precisão, dano, movimento, progressão, conquistas n
 | `RumblePattern.cs` | geradores dos padrões de vibração |
 | `Detectors.cs` | heurística de "tentativa provavelmente atrasada" |
 | `HapticEngine.cs` | o motor: fila de efeitos, prioridade, vida, luz, gatilhos, suspensão |
-| `HapticLog.cs` | registro em JSON por linha (sem relógio absoluto nem identificadores) |
+| `HapticLog.cs` | registro em JSON por linha (sem relógio absoluto nem identificadores do aparelho) |
 | `Demo.cs` | demonstração: eventos simulados pelos mesmos geradores e pela mesma saída |
 | `Replay.cs`, `Simulation.cs` | reexecução de um registro e peças de simulação |
 
@@ -65,7 +65,9 @@ separados, para que uma atualização quebre o mínimo possível:
 | `Game/RumbleHooks.cs`, `Output/GameRumble.cs` | caminho de vibração do jogo (InControl) |
 | `Output/SteamInputBridge.cs` | Steamworks.NET e a interface ISteamInput do cliente Steam |
 | `Output/GameOutput.cs` | junta os dois caminhos atrás de `IHapticOutput` |
-| `Plugin.cs`, `Mod.cs`, `ModConfig.cs`, `DemoPanel.cs` | BepInEx e Unity |
+| `Panel/InputGuard.cs` | InControl e a interface do Unity: segura a entrada do jogo enquanto a tela de ajustes está aberta |
+| `Panel/SettingsPanel.cs`, `Panel/SettingPages.cs` | BepInEx e Unity: a tela de ajustes e o que aparece em cada página |
+| `Plugin.cs`, `Mod.cs`, `ModConfig.cs` | BepInEx e Unity |
 
 Cada gancho é aplicado separadamente. Se o jogo mudar e um alvo sumir, aquele efeito fica
 inativo, o restante continua e o registro diz qual gancho faltou.
@@ -73,7 +75,8 @@ inativo, o restante continua e o registro diz qual gancho faltou.
 ## Como outro jogo informa perda de vida
 
 O exemplo abaixo é tudo o que um segundo jogo precisa para ter o impacto de dano e o alerta de
-vida baixa. Ele compila sozinho (é o teste `ExampleOtherGameTests`, que roda junto com os demais).
+vida baixa. A versão compilável dele é o teste
+`ExampleOtherGameTests`, que roda junto com os demais; `MyGame` é um nome fictício.
 
 ```csharp
 using DualSenseHaptics.Core;
@@ -147,7 +150,7 @@ dois pulsos, e um parry, outro impacto, dano com o identificador de outro golpe,
 
 `JsonlHapticLog` grava uma linha JSON por acontecimento: tipo (`session`, `event`, `effect`,
 `output`, `state`, `error`), tempo relativo ao início da sessão, nome, estado da saída. O único
-comando registrado é o instante do parry (`ParryPressed`). Não há relógio absoluto, outras
+comando registrado é o instante do parry (`ParryPressed`). Dentro do arquivo não há relógio absoluto (a data e a hora locais do início estão no nome dele), outras
 teclas, tela, áudio nem identificador do aparelho. `tools/HapticReplay`
 lê esse arquivo, reenvia os eventos a um motor novo com relógio simulado e mostra o que
 chegaria ao controle; `--set Secao.Campo=valor` permite testar ajustes sem abrir o jogo.

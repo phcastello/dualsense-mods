@@ -9,6 +9,7 @@
     <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
     <DebugType>embedded</DebugType>
     <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
+    <Copyright>Copyright (C) 2026 phcastello. GPL-3.0-only.</Copyright>
   </PropertyGroup>
 
   <!-- Ajustes locais opcionais (caminho do jogo etc.). Nao versionado. -->
