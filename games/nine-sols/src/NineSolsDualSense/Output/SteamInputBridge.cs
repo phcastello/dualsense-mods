@@ -37,6 +37,7 @@ namespace NineSolsDualSense
         private delegate void SetTriggerEffectFn(IntPtr self, ulong inputHandle, IntPtr param);
 
         private readonly InputHandle_t[] _handles = new InputHandle_t[16];
+        private string _choice = "";
 
         private bool _enabled = true;
         private bool _initOk;
@@ -404,10 +405,10 @@ namespace NineSolsDualSense
             // Preferred: the exact controller behind the XInput slot the game is reading.
             bool slotKnown = false;
             GameRumble? rumble = Mod.Rumble;
-            XInputDevice? xinput = rumble == null ? null : rumble.CurrentDevice as XInputDevice;
-            if (xinput != null)
+            int gameSlot = XInputSlot(rumble == null ? null : rumble.CurrentDevice);
+            if (gameSlot >= 0)
             {
-                InputHandle_t h = SteamInput.GetControllerForGamepadIndex(xinput.DeviceIndex);
+                InputHandle_t h = SteamInput.GetControllerForGamepadIndex(gameSlot);
                 int t = TypeOf(h);
                 // Steam knows which controller sits behind that slot. If it is not a PlayStation
                 // one, the player is using something else: leave every other controller alone.
@@ -422,7 +423,7 @@ namespace NineSolsDualSense
             // Otherwise Steam does not say who is behind the device the game reads. A PlayStation
             // controller is accepted only when it is the only controller Steam reports at all, or the
             // only one it places in that very slot: a controller nobody is playing with stays alone.
-            string how = found != 0UL ? "slot" : "none";
+            string how = found != 0UL ? "slot" : slotKnown ? "none (another kind of controller in that slot)" : "none";
             if (found == 0UL && !slotKnown)
             {
                 int n = SteamInput.GetConnectedControllers(_handles);
@@ -432,8 +433,8 @@ namespace NineSolsDualSense
                     int t = TypeOf(_handles[i]);
                     if (t == TypePs5 || t == TypePs4)
                     {
-                        int slot = xinput == null ? -1 : SteamInput.GetGamepadIndexForController(_handles[i]);
-                        bool sameSlot = xinput != null && slot == xinput.DeviceIndex;
+                        int slot = gameSlot < 0 ? -1 : SteamInput.GetGamepadIndexForController(_handles[i]);
+                        bool sameSlot = gameSlot >= 0 && slot == gameSlot;
                         if (!sameSlot && (slot >= 0 || n != 1)) continue;
                         how = sameSlot ? "same slot" : "only controller";
                         count++;
@@ -449,10 +450,33 @@ namespace NineSolsDualSense
                 }
             }
 
-            if (found != _handle) Mod.State("steam-input", "controller chosen by: " + how);
+            // Written only when it changes: it tells why the light and the triggers do or do not answer.
+            string choice = "controller chosen by: " + how + "; game slot: " + (gameSlot < 0 ? "unknown" : gameSlot.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (choice != _choice)
+            {
+                _choice = choice;
+                Mod.State("steam-input", choice);
+            }
             SetHandle(found, type);
             // Known before the first use, so the panel can tell whether the triggers will answer.
             if (_triggerAllowed && IsDualSense && !_triggerResolved) ResolveTrigger();
+        }
+
+        /// <summary>XInput slot (0 to 3) of the device the game reads, or -1 when it is not an XInput one.</summary>
+        private static int XInputSlot(InputDevice? device)
+        {
+            XInputDevice? managed = device as XInputDevice;
+            if (managed != null) return managed.DeviceIndex;
+            // This game reads controllers through InControl's native library, which gives the slot
+            // only as text and counts from 1: "XInput::1" is slot 0.
+            const string Prefix = "XInput::";
+            NativeInputDevice? native = device as NativeInputDevice;
+            if (native == null || native.Info.driverType != InputDeviceDriverType.XInput) return -1;
+            string? location = native.Info.location;
+            int number;
+            if (location == null || !location.StartsWith(Prefix, StringComparison.Ordinal)) return -1;
+            if (!int.TryParse(location.Substring(Prefix.Length), out number) || number < 1 || number > 4) return -1;
+            return number - 1;
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
