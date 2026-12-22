@@ -13,13 +13,13 @@ separadas de propósito, porque uma não prova a outra:
 | Item | Valor |
 |---|---|
 | Mod | 0.1.0 |
-| Commit | `@@COMMIT@@` |
+| Commit | `2b16ea8` |
 | Pacote | `phcastello-NineSolsDualSense-0.1.0.zip` |
-| SHA-256 do pacote | `@@SHA@@` |
+| SHA-256 do pacote | `6a598212131d1e749ca6e63523791d0de550f8d1e683f656e52f87cd92553841` |
 | Jogo | Nine Sols (Steam), build 21343987, `202512301623.bbde385f.0`, Unity 2022.3.62f3 |
 | Carregador | BepInExPack 5.4.2305 |
 | r2modman | 3.2.22 |
-| Data | @@DATE@@ |
+| Data | 22/12/2026 |
 
 ## Configuração do controle
 
@@ -59,12 +59,12 @@ progresso nem para liberar habilidades.
 
 | Verificação | Resultado |
 |---|---|
-| Testes automáticos do núcleo | @@TESTS@@ |
+| Testes automáticos do núcleo | 1565 de 1565, nenhum pulado |
 | Núcleo, testes e replay compilam sem nenhum arquivo do jogo | sim (`build.ps1 -CoreOnly`) |
 | Compilação do adaptador | sem avisos nem erros |
-| O jogo abre, fica respondendo e fecha com o mod, sem controle | @@GAME@@ |
-| Ganchos encontrados nesta versão do jogo | @@HOOKS@@ |
-| Saves antes e depois | @@SAVES@@ |
+| O jogo abre, fica respondendo e fecha com o mod, sem controle | sim, sem erros no registro do BepInEx |
+| Ganchos encontrados nesta versão do jogo | 13 de 13 |
+| Saves antes e depois | idênticos (mesmo SHA-256) |
 
 Os testes automáticos cobrem cada evento e os casos negativos: parry duplicado e consecutivo,
 dano simultâneo, golpe não aparável, direção errada, golpes encadeados, cancelamento do
@@ -77,7 +77,13 @@ Feito em um perfil novo, com os ZIPs intactos.
 
 | Passo | Resultado |
 |---|---|
-@@R2@@
+| Perfil novo criado e aberto | ok |
+| BepInExPack 5.4.2305 instalado pela aba *Online* | ok |
+| *Import local mod* com um pacote anterior: nome, autor e versão preenchidos sozinhos | ok, arquivos idênticos aos do ZIP |
+| *Start modded* com o pacote anterior | o jogo abriu e fechou, sem erros |
+| Atualização: *Import local mod* com o pacote desta página, por cima | ok, ajuste mudado antes foi preservado |
+| *Start modded* com o pacote desta página | 13 de 13 ganchos, sem erros, ajuste ainda presente |
+| *Uninstall* | pasta do mod removida; configuração e registros ficam no perfil |
 
 Observações do r2modman 3.2.22:
 
