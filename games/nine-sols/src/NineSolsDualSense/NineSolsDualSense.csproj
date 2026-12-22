@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>NineSolsDualSense</AssemblyName>
+    <RootNamespace>NineSolsDualSense</RootNamespace>
+    <Product>Nine Sols DualSense</Product>
+    <Description>DualSense haptics for Nine Sols</Description>
+    <Version>0.1.0</Version>
+    <BepInExPluginGuid>phcastello.NineSolsDualSense</BepInExPluginGuid>
+    <BepInExPluginName>Nine Sols DualSense</BepInExPluginName>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- As DLLs do jogo trazem versoes proprias de System.*; so sao referencias de compilacao. -->
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
+    <!--
+      Pasta com as DLLs gerenciadas do jogo (somente para compilar; nada dela e copiado).
+      Defina NineSolsPath em local.props (nao versionado) ou passe -p:GameLibs=<pasta>.
+    -->
+    <GameLibs Condition="'$(GameLibs)' == '' and '$(NineSolsPath)' != ''">$(NineSolsPath)/NineSols_Data/Managed</GameLibs>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Core" Version="5.4.21" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.Analyzers" Version="1.0.8" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.PluginInfoProps" Version="2.1.0" PrivateAssets="all" />
+    <PackageReference Include="UnityEngine.Modules" Version="2022.3.62" IncludeAssets="compile" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\src\core\DualSenseHaptics.Core\DualSenseHaptics.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(GameLibs)/Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="rcg.rcgmakercore.Runtime">
+      <HintPath>$(GameLibs)/rcg.rcgmakercore.Runtime.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="RCG_General">
+      <HintPath>$(GameLibs)/RCG_General.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="InControl">
+      <HintPath>$(GameLibs)/InControl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="com.rlabrecque.steamworks.net">
+      <HintPath>$(GameLibs)/com.rlabrecque.steamworks.net.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="CheckGameLibs" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(GameLibs)' == '' or !Exists('$(GameLibs)/Assembly-CSharp.dll')"
+           Text="DLLs do jogo nao encontradas em '$(GameLibs)'. Crie local.props na raiz com &lt;NineSolsPath&gt; ou passe -p:GameLibs=&lt;pasta com Assembly-CSharp.dll&gt;. O nucleo e os testes compilam sem isso." />
+  </Target>
+
+</Project>
