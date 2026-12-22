@@ -66,7 +66,7 @@ substituem. Em "milissegundos a plena força" (motor pesado / motor leve):
 | | Vibração do jogo | Mod, afinação original | Mod, afinação nova (previsto) |
 |---|---|---|---|
 | Parry perfeito | 60 / 60 | 15 / 45 | cerca de 100 / 100 |
-| Dano comum (22% da vida) | 400 / 400 | 143 / 79 | cerca de 360 / 330 |
+| Dano comum (22% da vida) | 400 / 400 | 143 / 79 | cerca de 360 / 320 |
 
 A afinação foi refeita com a vibração do jogo como piso, e um teste automático impede que ela volte
 a ficar abaixo disso.
